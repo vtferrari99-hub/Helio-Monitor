@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hélio</string>
+    <string name="helio_touch_desc">Deixa o Hélio tocar nos botões das Configurações por você (Bloqueador automático, Wi-Fi, Bluetooth, NFC, permissões do próprio Hélio) e bloquear um aparelho no app Deco. Ele só age nas Configurações e no app Deco, só quando você pede, só depois da sua digital ou PIN e conferindo cada tela antes de tocar. Nunca lê outros apps. Se você pedir no chat (\"abrir ao desbloquear\"), também traz o Hélio para a tela quando o celular é desbloqueado.</string>
+</resources>

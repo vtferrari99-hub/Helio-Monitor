@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tocar (notificação de música do Hélio; a cor vem do código, conforme o tema do celular) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M8,5.5v13a1,1 0 0,0 1.52,0.85l10.4,-6.5a1,1 0 0,0 0,-1.7L9.52,4.65A1,1 0 0,0 8,5.5z" />
+</vector>

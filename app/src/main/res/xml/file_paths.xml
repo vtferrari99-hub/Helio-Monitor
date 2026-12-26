@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só a pasta privada onde o Hélio guarda o APK que ele analisou -->
+<paths>
+    <cache-path name="apk" path="apk-check/" />
+    <!-- o manual/página que o Hélio conferiu, para abrir no navegador -->
+    <cache-path name="doc" path="doc-check/" />
+    <!-- 1.57.0: cópia temporária de um arquivo das Gavetas indo para o WhatsApp (apagada ao voltar ao Hélio) -->
+    <cache-path name="whats" path="wa-send/" />
+</paths>

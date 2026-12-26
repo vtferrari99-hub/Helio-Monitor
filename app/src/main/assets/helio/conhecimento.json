@@ -1,0 +1,860 @@
+{
+ "versao": 1,
+ "sobre": "Base de conhecimento do Hélio. Cada tema tem palavras que o ativam, uma explicação curta, o que é normal e dicas. Para ensinar algo novo ao Hélio para sempre, acrescente um tema aqui.",
+ "temas": [
+  {
+   "id": "ram",
+   "palavras": [
+    "ram",
+    "memoria ram"
+   ],
+   "titulo": "Memória RAM",
+   "explica": "É a memória rápida onde ficam os apps abertos. Quando você fecha o app, o Android guarda ele na RAM para abrir mais rápido depois.",
+   "normal": "Entre 60% e 80% em uso é normal. RAM livre é RAM desperdiçada.",
+   "atencao": "Só preocupa se ficar acima de 90% e os apps começarem a fechar sozinhos ou travar.",
+   "dicas": [
+    "Não use apps de \"limpar RAM\": os apps reabrem e gastam mais bateria.",
+    "Se um jogo trava, feche apps pesados que você não está usando.",
+    "Peça \"uso da RAM nas últimas 6 horas\" para ver o gráfico."
+   ]
+  },
+  {
+   "id": "armazenamento",
+   "palavras": [
+    "armazenamento",
+    "memoria interna",
+    "espaco",
+    "memoria cheia",
+    "armazenamento cheio"
+   ],
+   "titulo": "Memória interna (armazenamento)",
+   "explica": "É onde ficam fotos, vídeos, apps e arquivos. Diferente da RAM, não apaga quando desliga.",
+   "normal": "Bom manter pelo menos 15% livre.",
+   "atencao": "Abaixo de 10% livre o celular fica lento, atualizações falham e a câmera pode não salvar.",
+   "dicas": [
+    "Peça \"apagar duplicados\" para achar arquivos repetidos.",
+    "Vídeos do WhatsApp costumam ser os que mais ocupam.",
+    "Diga \"me avise se o espaço ficar abaixo de 10 GB\"."
+   ]
+  },
+  {
+   "id": "cache",
+   "palavras": [
+    "cache"
+   ],
+   "titulo": "Cache",
+   "explica": "São arquivos temporários que os apps guardam para abrir mais rápido (imagens, vídeos já vistos).",
+   "normal": "Alguns centenas de MB por app é normal.",
+   "atencao": "Se um app passa de 1 GB de cache, vale limpar. Limpar cache não apaga suas conversas nem login.",
+   "dicas": [
+    "Em Apps, toque no app e em Limpar cache.",
+    "O app recria o cache aos poucos: limpar toda hora não ajuda."
+   ]
+  },
+  {
+   "id": "bateria_saude",
+   "palavras": [
+    "saude da bateria",
+    "bateria viciada",
+    "vida util da bateria",
+    "ciclos",
+    "ciclo de carga",
+    "bateria velha"
+   ],
+   "titulo": "Saúde da bateria",
+   "explica": "Toda bateria perde capacidade com o tempo. Cada carga completa (de 0 a 100%, somando várias cargas parciais) é um ciclo.",
+   "normal": "Uma bateria boa mantém mais de 80% da capacidade por uns 500 a 800 ciclos.",
+   "atencao": "Calor e ficar muito tempo em 100% são o que mais envelhece a bateria.",
+   "dicas": [
+    "Carregue até 80–85% no dia a dia (eu aviso).",
+    "Evite carregar jogando ou dentro de capinha grossa.",
+    "Bateria \"viciada\" é mito das baterias antigas; as de lítio não viciam."
+   ]
+  },
+  {
+   "id": "temperatura",
+   "palavras": [
+    "temperatura",
+    "quente",
+    "esquentando",
+    "aquecendo",
+    "superaquec",
+    "calor"
+   ],
+   "titulo": "Temperatura",
+   "explica": "A temperatura que eu mostro é a da bateria, medida pelo próprio celular.",
+   "normal": "Entre 25 e 38 °C é normal. Carregando ou jogando, até uns 40 °C.",
+   "atencao": "Acima de 42 °C eu aviso. Acima de 45 °C o sistema reduz o desempenho para se proteger.",
+   "dicas": [
+    "Tire a capinha e pare jogos ou vídeos quando esquentar.",
+    "Carregador rápido + uso pesado esquenta muito.",
+    "Diga \"me avise se passar de 40 °C\" para mudar o limite."
+   ]
+  },
+  {
+   "id": "termico",
+   "palavras": [
+    "estado termico",
+    "termico",
+    "throttling",
+    "estrangulamento"
+   ],
+   "titulo": "Estado térmico",
+   "explica": "É como o Android classifica o calor do aparelho: nenhum, leve, moderado, severo, crítico, emergência e desligamento.",
+   "normal": "Nenhum ou leve no dia a dia.",
+   "atencao": "A partir de severo, o processador fica mais lento de propósito para esfriar.",
+   "dicas": [
+    "Se aparecer moderado ou pior, deixe o celular descansar à sombra."
+   ]
+  },
+  {
+   "id": "consumo",
+   "palavras": [
+    "consumo de bateria",
+    "%/h",
+    "por cento por hora",
+    "gasto de bateria",
+    "autonomia"
+   ],
+   "titulo": "Consumo de bateria",
+   "explica": "Eu meço quantos % a bateria cai por hora fora da tomada e comparo com o seu normal dos últimos 7 dias.",
+   "normal": "Com a tela desligada, 1 a 3 %/h. Usando, 6 a 15 %/h conforme o app.",
+   "atencao": "Se cair muito mais rápido que o seu normal, eu aviso e mostro os apps suspeitos.",
+   "dicas": [
+    "Brilho alto, sinal fraco e GPS são os maiores gastos.",
+    "Peça \"por que a bateria está acabando?\"."
+   ]
+  },
+  {
+   "id": "descarga",
+   "palavras": [
+    "velocidade de descarga",
+    "taxa de descarga",
+    "descarga",
+    "corrente",
+    "mah",
+    "miliamper",
+    "watts",
+    "potencia"
+   ],
+   "titulo": "Velocidade de descarga",
+   "explica": "É quanta energia sai da bateria a cada instante. Eu leio a corrente em mA (miliampères), a potência em W (watts) e converto em % por segundo, minuto e hora usando a capacidade da sua bateria.",
+   "normal": "Tela desligada: 50 a 200 mA. Uso leve: 300 a 700 mA. Jogos, câmera ou GPS: 1.000 mA ou mais.",
+   "atencao": "A corrente muda a cada segundo. Para uma medida justa, peça \"velocidade de descarga\" e toque em Medir 30 segundos, ou veja a média em %/h.",
+   "dicas": [
+    "Diga \"quanto gasta por segundo?\" ou só \"por minuto\" depois de falar da bateria.",
+    "\"Velocidade de descarga nas últimas 6 horas\" mostra o gráfico.",
+    "Brilho alto e sinal fraco são os que mais puxam corrente."
+   ]
+  },
+  {
+   "id": "carga",
+   "palavras": [
+    "carregamento",
+    "carregador",
+    "carga rapida",
+    "tomada",
+    "carregar a noite"
+   ],
+   "titulo": "Carregamento",
+   "explica": "Carregar rápido é seguro, mas esquenta mais. O que desgasta é calor e ficar parado em 100%.",
+   "normal": "Esquentar um pouco carregando é normal.",
+   "atencao": "Se passar de 40 °C carregando, eu aviso.",
+   "dicas": [
+    "Ative \"Proteger bateria\" nas configurações da Samsung para parar em 80%.",
+    "Diga \"me avise em 85% na tomada\"."
+   ]
+  },
+  {
+   "id": "cpu",
+   "palavras": [
+    "cpu",
+    "processador",
+    "nucleo",
+    "nucleos"
+   ],
+   "titulo": "Processador",
+   "explica": "O processador tem vários núcleos: alguns fortes para tarefas pesadas e outros econômicos. O sistema liga e desliga cada um conforme a necessidade.",
+   "normal": "Picos rápidos são normais. Uso alto por muito tempo sem você usar o celular não é.",
+   "atencao": "Processador sempre alto com a tela desligada pode ser app em segundo plano gastando bateria.",
+   "dicas": [
+    "Peça \"abra processador\" para ver os núcleos."
+   ]
+  },
+  {
+   "id": "sinal",
+   "palavras": [
+    "dbm",
+    "sinal",
+    "rssi",
+    "wi-fi fraco",
+    "wifi fraco"
+   ],
+   "titulo": "Sinal (dBm)",
+   "explica": "dBm mede a força do sinal. É negativo: quanto mais perto de zero, melhor.",
+   "normal": "Wi-Fi: -30 a -67 dBm é ótimo. Celular: -70 a -95 dBm é bom.",
+   "atencao": "Wi-Fi abaixo de -80 dBm fica lento. Sinal fraco também gasta mais bateria.",
+   "dicas": [
+    "Se o sinal estiver fraco, chegue mais perto do roteador."
+   ]
+  },
+  {
+   "id": "dados",
+   "palavras": [
+    "dados moveis",
+    "uso de dados",
+    "franquia",
+    "internet",
+    "consumo de internet"
+   ],
+   "titulo": "Uso de internet",
+   "explica": "Eu somo o que cada app baixou e enviou, no Wi-Fi e nos dados móveis.",
+   "normal": "Vídeo em qualidade alta gasta cerca de 1 a 3 GB por hora.",
+   "atencao": "App enviando muitos dados de madrugada pode ser backup... ou algo suspeito.",
+   "dicas": [
+    "Peça \"abra internet\" para ver os apps que mais usam.",
+    "No YouTube e Instagram dá para economizar dados nas configurações."
+   ]
+  },
+  {
+   "id": "vpn",
+   "palavras": [
+    "vpn"
+   ],
+   "titulo": "VPN",
+   "explica": "Uma VPN faz a sua internet passar por outro servidor antes de chegar ao destino.",
+   "normal": "VPN do trabalho ou de um app conhecido é normal.",
+   "atencao": "VPN que você não reconhece pode ver tudo o que você acessa. Eu aviso quando uma VPN liga.",
+   "dicas": [
+    "Em Configurações → Conexões → Mais configurações → VPN você vê quem está usando."
+   ]
+  },
+  {
+   "id": "patch",
+   "palavras": [
+    "patch",
+    "atualizacao de seguranca",
+    "atualizacao do sistema"
+   ],
+   "titulo": "Atualização de segurança",
+   "explica": "É o pacote mensal que corrige falhas de segurança do Android.",
+   "normal": "Até 90 dias de idade está bom.",
+   "atencao": "Mais de 3 meses sem atualizar deixa falhas conhecidas abertas.",
+   "dicas": [
+    "Configurações → Atualização de software → Baixar e instalar."
+   ]
+  },
+  {
+   "id": "acessibilidade",
+   "palavras": [
+    "acessibilidade"
+   ],
+   "titulo": "Acessibilidade",
+   "explica": "É um recurso para pessoas com deficiência que deixa um app ler a tela e tocar por você.",
+   "normal": "Gerenciadores de senha (como Bitwarden) e apps da Samsung podem usar.",
+   "atencao": "É o recurso favorito de apps espiões e golpes bancários. App desconhecido com acessibilidade é alerta grave.",
+   "dicas": [
+    "Configurações → Acessibilidade → Apps instalados."
+   ]
+  },
+  {
+   "id": "admin",
+   "palavras": [
+    "administrador do dispositivo",
+    "admin do dispositivo",
+    "administrador"
+   ],
+   "titulo": "Administrador do dispositivo",
+   "explica": "Permissão que deixa um app bloquear a tela, apagar dados e impedir a própria desinstalação.",
+   "normal": "Apps da empresa (gerenciamento) ou \"Encontre meu celular\".",
+   "atencao": "App desconhecido como administrador é muito suspeito.",
+   "dicas": [
+    "Para desinstalar, primeiro tire a permissão de administrador."
+   ]
+  },
+  {
+   "id": "sobreposicao",
+   "palavras": [
+    "sobreposicao",
+    "sobrepor",
+    "aparecer sobre outros apps",
+    "overlay"
+   ],
+   "titulo": "Sobreposição de tela",
+   "explica": "Deixa um app desenhar por cima dos outros, como as bolhas do Messenger.",
+   "normal": "Apps de chat, gravadores de tela e lanternas flutuantes usam.",
+   "atencao": "Golpes usam para mostrar telas falsas de banco por cima do app real.",
+   "dicas": [
+    "Eu aviso quando um app ganha essa permissão."
+   ]
+  },
+  {
+   "id": "certificado",
+   "palavras": [
+    "certificado"
+   ],
+   "titulo": "Certificado de usuário",
+   "explica": "Certificados dizem em quem o celular confia para conexões seguras. Os de fábrica vêm com o Android.",
+   "normal": "Só os de fábrica, ou um do trabalho que você instalou.",
+   "atencao": "Um certificado desconhecido permite ver o conteúdo do que você acessa. É alerta grave.",
+   "dicas": [
+    "Configurações → Segurança → Outras configurações → Certificados do usuário."
+   ]
+  },
+  {
+   "id": "fora_da_loja",
+   "palavras": [
+    "fora da loja",
+    "apk",
+    "fontes desconhecidas",
+    "instalar apps desconhecidos",
+    "sideload"
+   ],
+   "titulo": "Apps fora da Play Store",
+   "explica": "São apps instalados por arquivo (APK) ou por outra loja.",
+   "normal": "Apps que você mesmo instalou, como o Hélio.",
+   "atencao": "App fora da loja pedindo SMS, acessibilidade ou microfone merece desconfiança.",
+   "dicas": [
+    "Deixe \"Instalar apps desconhecidos\" desligado para os apps que não precisam."
+   ]
+  },
+  {
+   "id": "permissoes",
+   "palavras": [
+    "permissao",
+    "permissoes"
+   ],
+   "titulo": "Permissões",
+   "explica": "São as autorizações que você dá para cada app: câmera, microfone, localização, contatos, SMS e outras.",
+   "normal": "App de câmera com câmera, mapa com localização.",
+   "atencao": "Quando a permissão não combina com o app (lanterna com SMS), algo está errado.",
+   "dicas": [
+    "Peça \"minhas permissões\" ou toque num app na aba Apps."
+   ]
+  },
+  {
+   "id": "play_protect",
+   "palavras": [
+    "play protect",
+    "antivirus",
+    "virus"
+   ],
+   "titulo": "Play Protect e vírus",
+   "explica": "O Play Protect é o antivírus do Google, já vem no Android e verifica os apps.",
+   "normal": "Deixe sempre ligado.",
+   "atencao": "Eu não substituo o Play Protect: eu procuro comportamento estranho, que é o rastro dos apps espiões.",
+   "dicas": [
+    "Play Store → foto do perfil → Play Protect."
+   ]
+  },
+  {
+   "id": "root",
+   "palavras": [
+    "root",
+    "desbloqueado",
+    "bootloader"
+   ],
+   "titulo": "Root",
+   "explica": "Root dá controle total do sistema, inclusive para apps.",
+   "normal": "Celular comum não tem root.",
+   "atencao": "Com root, apps maliciosos podem fazer qualquer coisa. Bancos costumam bloquear.",
+   "dicas": [
+    "Se eu detectar sinais de root e não foi você, procure a assistência."
+   ]
+  },
+  {
+   "id": "duplicados",
+   "palavras": [
+    "duplicado",
+    "duplicados",
+    "repetido",
+    "corrompido",
+    "arquivo quebrado"
+   ],
+   "titulo": "Arquivos duplicados e corrompidos",
+   "explica": "Duplicados são cópias idênticas (eu comparo o conteúdo, não só o nome). Corrompidos são arquivos que não abrem mais, como downloads incompletos.",
+   "normal": "Sempre aparecem alguns, principalmente do WhatsApp.",
+   "atencao": "Eu nunca apago o original e tudo vai para a lixeira por 30 dias.",
+   "dicas": [
+    "Use a Limpeza de arquivos na aba Otimizar."
+   ]
+  },
+  {
+   "id": "alertas",
+   "palavras": [
+    "alerta",
+    "alertas",
+    "avisos",
+    "notificacoes do helio",
+    "o que voce avisa"
+   ],
+   "titulo": "Alertas do Hélio",
+   "explica": "Eu checo o celular a cada ~15 minutos, mesmo com o app fechado, e aviso quando algo sai do normal.",
+   "normal": "Aviso de: calor, superaquecimento, pouco espaço, bateria gastando rápido, carga em 80%, app novo, permissão perigosa nova, certificado, VPN e depuração USB.",
+   "atencao": "Você também pode criar os seus: \"me avise se a RAM passar de 90%\", \"se a bateria cair abaixo de 15%\" ou \"se o espaço ficar abaixo de 10 GB\".",
+   "dicas": [
+    "Diga \"meus alertas\" para ver todos.",
+    "Diga \"apaga o alerta de RAM\" para remover."
+   ]
+  },
+  {
+   "id": "github",
+   "palavras": [
+    "github",
+    "token do github",
+    "token",
+    "git hub",
+    "visitas do github",
+    "trafego"
+   ],
+   "titulo": "Monitor do GitHub",
+   "explica": "Eu confiro o seu GitHub a cada ~15 minutos (só leitura) e aviso de commits, builds, releases, issues, estrelas, repositórios novos e mudanças de segurança.",
+   "normal": "Sem token eu vejo só o que é público. Com um token só de leitura vejo também os privados.",
+   "atencao": "O token fica criptografado só neste celular e eu apago ele da conversa. Nunca dê permissão de escrita: o Hélio só precisa ler.",
+   "dicas": [
+    "Diga \"monitorar meu github\" para começar.",
+    "\"Acesse kimera\" abre os detalhes de um repositório seu.",
+    "\"Visitas do github\" mostra quantas pessoas viram cada repositório (o GitHub não diz quem).",
+    "\"O que mais dá pra monitorar no github?\" lista tudo."
+   ]
+  },
+  {
+   "id": "visitas",
+   "palavras": [
+    "guarda de visitas",
+    "aviso de visita",
+    "pop-up de visita",
+    "alguem viu meu github",
+    "clone do repositorio",
+    "trava do github",
+    "deixar privado"
+   ],
+   "titulo": "Guarda de visitas do GitHub",
+   "explica": "A cada ~15 min eu comparo as visualizações, pessoas e clones dos seus repositórios com a última checagem. Se algo novo aparece, te aviso com um pop-up dizendo de onde veio e qual página abriram.",
+   "normal": "Repositório público recebe visitas de buscadores e curiosos. Poucas visualizações vindas do Google ou do próprio GitHub são normais, e as suas próprias visitas também contam.",
+   "atencao": "Clone (código baixado) ou pico fora do normal merecem atenção: confira se não tem senha ou chave no código. A trava real é deixar o repositório privado; o GitHub nunca mostra quem visitou e os números chegam com algumas horas de atraso.",
+   "dicas": [
+    "\"Avise cada visita no github\" liga a guarda.",
+    "\"Silenciar visitas\" fica 24 h quieto.",
+    "\"Últimas visitas\" mostra o histórico.",
+    "\"Trava kimera\" te leva ao botão de deixar privado."
+   ]
+  },
+  {
+   "id": "clima",
+   "palavras": [
+    "clima",
+    "previsao do tempo",
+    "vai chover",
+    "temperatura la fora",
+    "guarda-chuva",
+    "minha cidade"
+   ],
+   "titulo": "Clima",
+   "explica": "Eu vejo o clima pela Open-Meteo, um serviço grátis e sem cadastro. Mando só o nome da sua cidade, nunca a sua localização exata.",
+   "normal": "A previsão atualiza a cada 15 minutos e mostra hoje e os próximos 3 dias: temperatura, chance de chuva e sol forte.",
+   "atencao": "Chance de chuva acima de 60% merece guarda-chuva. Índice UV 8 ou mais pede protetor solar, e calor forte também esquenta o celular.",
+   "dicas": [
+    "\"Como está o clima?\"",
+    "\"Vai chover amanhã?\"",
+    "\"Clima em Curitiba\"",
+    "\"Minha cidade é Campinas\" troca a cidade guardada."
+   ]
+  },
+  {
+   "id": "alertas-github",
+   "palavras": [
+    "dependabot",
+    "codeql",
+    "secret scanning",
+    "code scanning",
+    "alerta de seguranca do github",
+    "falha no codigo"
+   ],
+   "titulo": "Alertas de segurança do GitHub",
+   "explica": "O GitHub tem três vigias grátis: Dependabot (avisa quando uma biblioteca que você usa tem falha), Secret scanning (acha senhas e chaves esquecidas no código) e CodeQL (procura falhas no seu próprio código). Eu leio os três de hora em hora e te aviso com pop-up.",
+   "normal": "Alertas de gravidade baixa ou média podem esperar a próxima atualização. Zero alertas é o ideal.",
+   "atencao": "Chave exposta é o mais urgente: troque a chave no serviço dela na hora; apagar do código não basta, porque ela continua no histórico. Gravidade alta ou crítica: corrija logo.",
+   "dicas": [
+    "\"Alertas de segurança do github\" mostra tudo que está aberto.",
+    "\"Segurança do kimera\" olha só um repositório.",
+    "Para ligar: Settings → Advanced Security no repositório."
+   ]
+  },
+  {
+   "id": "apps-conhecidos",
+   "palavras": [
+    "app conhecido",
+    "apps conhecidos",
+    "pode manter",
+    "eu conheco",
+    "confiar em app"
+   ],
+   "titulo": "Apps conhecidos",
+   "explica": "Quando eu acho algo estranho num app (acessibilidade, ler notificações, SMS, instalado fora da loja...), pergunto se você conhece. Se disser que sim, ele vira conhecido: não te aviso mais do que ele já tinha.",
+   "normal": "Teclados, gerenciadores de senha, relógios e apps de banco costumam pedir acessos fortes. Se foi você que instalou e configurou, pode manter.",
+   "atencao": "Mesmo conhecido, eu continuo vigiando: acesso novo, virar acessibilidade ou administrador, trocar de assinatura (versão falsa) ou vir de outra loja geram aviso na hora.",
+   "dicas": [
+    "\"Eu conheço o WhatsApp\" marca como conhecido.",
+    "\"Não confio mais no X\" tira da lista.",
+    "\"Apps conhecidos\" mostra a lista."
+   ]
+  },
+  {
+   "id": "trava",
+   "palavras": [
+    "trava",
+    "modo trava",
+    "modo panico",
+    "fui invadido",
+    "celular invadido",
+    "hackeado"
+   ],
+   "titulo": "Trava do Hélio",
+   "explica": "A trava é para quando parecer que alguém está mexendo no seu celular. Ela tranca o GitHub deste celular (o token fica guardado e só volta com a sua digital), desliga o Wi-Fi, o Bluetooth e o NFC (com o Hélio Toque; sem ele, te dou os botões), bloqueia a tela e te passa um checklist. Com o corte total (peça \"pânico com corte total\"), ela também liga o modo avião: caem os dados móveis, as ligações e o SMS.",
+   "normal": "Para bloquear a tela, o Hélio precisa ser ativado uma vez como administrador, só com o poder de bloquear. Ele não apaga nada.",
+   "atencao": "Sinais de invasão: app novo com acessibilidade ou administrador, certificado instalado sem você saber, app trocando de assinatura, root. Nesses avisos aparece o botão \"Travar agora\".",
+   "dicas": [
+    "Toque no cadeado no topo do chat.",
+    "Deixe o bloco \"Trava Hélio\" nas Configurações rápidas.",
+    "Diga \"modo trava\" ou \"fui invadido\"."
+   ]
+  },
+  {
+   "id": "abrir-apps",
+   "palavras": [
+    "abrir app",
+    "abrir aplicativo",
+    "abre o"
+   ],
+   "titulo": "Abrir apps",
+   "explica": "Diga \"abrir\" e o nome do app, como \"abrir Instagram\" ou \"abre o WhatsApp\". Eu procuro entre os apps instalados e abro.",
+   "normal": "Não precisa escrever o nome exato; nomes parecidos funcionam.",
+   "atencao": "\"Abra RAM\", \"abra bateria\" e parecidos continuam abrindo os meus gráficos.",
+   "dicas": [
+    "\"Abrir Spotify\"",
+    "\"Abre o Instagram\""
+   ]
+  },
+  {
+   "id": "sistema",
+   "palavras": [
+    "sistema",
+    "raio-x",
+    "saude da bateria",
+    "patch de seguranca",
+    "ciclos da bateria"
+   ],
+   "titulo": "Raio-X do sistema",
+   "explica": "Peça \"sistema\" e eu mostro o aparelho (Android, patch de segurança, bloqueio de tela, depuração USB), processador e temperatura, memória e armazenamento, saúde da bateria, rede e tela/sensores.",
+   "normal": "Patch de segurança com até 3 meses, bateria com saúde boa e Wi-Fi com internet confirmada são o esperado.",
+   "atencao": "Sem PIN no celular, depuração USB ligada sem motivo, patch muito antigo ou Wi-Fi que não confirma internet merecem atenção.",
+   "dicas": [
+    "\"Sistema\"",
+    "\"Saúde da bateria\"",
+    "\"Sistema rede\""
+   ]
+  },
+  {
+   "id": "varreduras",
+   "palavras": [
+    "varredura surpresa",
+    "varreduras",
+    "varredura agora"
+   ],
+   "titulo": "Varreduras surpresa",
+   "explica": "Em horários aleatórios, a cada 2 a 6 horas, eu faço uma varredura completa: apps, permissões e proteções do aparelho. Horário aleatório porque fica mais difícil de algo se esconder.",
+   "normal": "Se nada mudou, eu fico quieto. Só aviso quando aparece algo novo.",
+   "atencao": "Quando acho algo novo num app, pergunto se você conhece.",
+   "dicas": [
+    "\"Varredura agora\"",
+    "\"Quando foi a última varredura?\"",
+    "\"Parar varreduras surpresa\""
+   ]
+  },
+  {
+   "id": "guarda-instalacao",
+   "palavras": [
+    "guarda de instalacao",
+    "bloqueio de instalacao",
+    "bloqueador automatico",
+    "bloquear instalacao"
+   ],
+   "titulo": "Guarda de instalação",
+   "explica": "Com a guarda ligada, todo app novo instalado vira aviso na hora, com botão para desinstalar, e eu pergunto se foi você.",
+   "normal": "O Android não deixa um app comum proibir instalações. Quem bloqueia de verdade é o Bloqueador automático da Samsung (Segurança e privacidade).",
+   "atencao": "Com o Bloqueador automático ligado, o APK do Hélio também é barrado: desligue por um instante para atualizar.",
+   "dicas": [
+    "\"Ligar guarda de instalação\"",
+    "\"Desligar guarda de instalação\""
+   ]
+  },
+  {
+   "id": "digital",
+   "palavras": [
+    "digital",
+    "pin do helio",
+    "trava do helio",
+    "biometria"
+   ],
+   "titulo": "Digital ou PIN para abrir o Hélio",
+   "explica": "Posso pedir sua digital ou o PIN do celular toda vez que abrir o Hélio, e de novo se ele ficar mais de 30 segundos fora da tela.",
+   "normal": "Quem cuida da digital é o Android: eu nunca vejo nem guardo a digital ou o PIN.",
+   "atencao": "O celular precisa ter PIN, senha ou padrão para isso funcionar.",
+   "dicas": [
+    "\"Travar o Hélio com digital\"",
+    "\"Tirar a digital do Hélio\"",
+    "\"Configurações do Hélio\""
+   ]
+  },
+  {
+   "id": "analise-apk",
+   "palavras": [
+    "instalar apk",
+    "analisar apk",
+    "subir app",
+    "bloqueador para instalar"
+   ],
+   "titulo": "Análise de APK",
+   "explica": "Antes de instalar um app por APK, me mande o arquivo (no Arquivos, toque no APK e escolha Hélio). Eu confiro quem é, que acessos pede e se a assinatura bate com a do app que você já tem.",
+   "normal": "Atualização do mesmo app com a mesma assinatura é o normal. Se estiver tudo ok, pergunto se você quer desligar o Bloqueador automático para instalar e depois te lembro de religar.",
+   "atencao": "Assinatura diferente da do app instalado, ou acessibilidade junto com SMS ou sobreposição, é o padrão de golpe: não instale.",
+   "dicas": [
+    "\"Vou instalar um app\"",
+    "No Arquivos: toque no APK → Hélio"
+   ]
+  },
+  {
+   "id": "popups",
+   "palavras": [
+    "pop-up",
+    "popup",
+    "aviso flutuante"
+   ],
+   "titulo": "Pop-ups do Hélio",
+   "explica": "Quando eu preciso te perguntar algo e o app está fechado, aparece um pop-up no topo da tela, igual aos do Android, com botões para responder ali mesmo.",
+   "normal": "Com o Hélio aberto, a pergunta aparece direto na conversa.",
+   "atencao": "Se os pop-ups não aparecerem, confira em Configurações → Notificações → Hélio → \"Pop-ups do Hélio\" se está como Alertar / Pop-up.",
+   "dicas": [
+    "Responder \"Conheço\" no pop-up marca o app como conhecido sem abrir o Hélio."
+   ]
+  },
+  {
+   "id": "entender",
+   "palavras": [
+    "abreviacao",
+    "erro de digitacao",
+    "nao entendeu",
+    "voce entende"
+   ],
+   "titulo": "Como o Hélio entende você",
+   "explica": "Eu entendo abreviações (vc, bat, cel, zap, config, hj, amnh...), letras repetidas e erros de digitação (\"bateira\", \"seguransa\", \"intagram\"). Quando não tenho certeza, mostro as 2 opções mais parecidas para você tocar.",
+   "normal": "Também entendo continuações: depois de perguntar do clima, \"e amanhã?\"; e \"de novo\" repete a última pergunta.",
+   "atencao": "Se eu errar sempre a mesma coisa, me ensine: \"aprenda que X é Y\".",
+   "dicas": [
+    "\"qnt de bat?\"",
+    "\"abre o zap\"",
+    "\"e amanhã?\"",
+    "\"de novo\""
+   ]
+  },
+  {
+   "id": "ajustes-rapidos",
+   "palavras": [
+    "brilho",
+    "lanterna",
+    "volume",
+    "nao perturbe",
+    "tempo da tela"
+   ],
+   "titulo": "Ajustes direto pelo Hélio",
+   "explica": "Eu mudo direto, sem você abrir as Configurações: brilho (\"brilho 40%\", \"diminui o brilho\", \"brilho automático\"), tempo para apagar a tela (\"tela apagar em 1 minuto\"), lanterna, volume (\"volume 60\", \"volume do toque no máximo\"), modo vibrar e Não perturbe.",
+   "normal": "Brilho, tempo da tela e Não perturbe pedem uma autorização só uma vez. Wi-Fi, NFC e internet o Android não deixa app mudar sozinho: eu abro o painel rápido por cima do Hélio.",
+   "atencao": "Por segurança, o Android não deixa nenhum app mexer no Bloqueador automático, em permissões de outros apps ou instalar sem você confirmar.",
+   "dicas": [
+    "\"Liga a lanterna\"",
+    "\"Brilho 30%\"",
+    "\"Não perturbe\"",
+    "\"Desliga o wi-fi\""
+   ]
+  },
+  {
+   "id": "wifi-seguro",
+   "palavras": [
+    "wi-fi seguro",
+    "rede segura",
+    "wifi publico",
+    "rede clonada",
+    "validar wifi"
+   ],
+   "titulo": "Wi-Fi seguro",
+   "explica": "Toda vez que você conecta num Wi-Fi, eu faço uma varredura da rede e te aviso com pop-up: se tem senha (WPA2/WPA3) ou é aberta, se a internet é real, se tem página de login, proxy escondido, DNS privado e VPN.",
+   "normal": "Rede de casa com WPA2 ou WPA3, internet confirmada e sem proxy é o esperado.",
+   "atencao": "Wi-Fi aberto, senha WEP, proxy que você não configurou ou a sua rede de sempre aparecendo sem senha (pode ser clonada) são perigosos: evite banco e senhas, ou ligue uma VPN.",
+   "dicas": [
+    "\"Esse Wi-Fi é seguro?\"",
+    "\"Parar aviso de Wi-Fi\"",
+    "\"Avise a cada Wi-Fi\""
+   ]
+  },
+  {
+   "id": "notificacoes-helio",
+   "palavras": [
+    "notificacoes do helio",
+    "avisos do helio",
+    "aviso bluetooth",
+    "aviso vpn",
+    "aviso usb"
+   ],
+   "titulo": "Notificações do Hélio",
+   "explica": "Todos os meus avisos aparecem como pop-up no topo, com a minha cara, mesmo com o app fechado: alertas de segurança e calor, cada Wi-Fi que você conecta, aparelho Bluetooth novo, VPN ligando, USB conectado e o GitHub.",
+   "normal": "Aparelhos Bluetooth que você já conhece (\"Fui eu\") ficam em silêncio.",
+   "atencao": "Computador ou celular desconhecido conectado por Bluetooth, VPN que você não ligou ou USB que você não conectou merecem atenção.",
+   "dicas": [
+    "\"Notificações do Hélio\"",
+    "\"Avisos de bluetooth\"",
+    "\"Desligar aviso de conexões\""
+   ]
+  },
+  {
+   "id": "helio-toque",
+   "palavras": [
+    "helio toque",
+    "tocar nos ajustes",
+    "toque automatico",
+    "sem sair do helio"
+   ],
+   "titulo": "Hélio Toque",
+   "explica": "Com o Hélio Toque ligado, eu toco nos botões das Configurações por você, sem você sair daqui: Bloqueador automático, Wi-Fi, Bluetooth, NFC e as permissões do próprio Hélio.",
+   "normal": "Cada ação pede sua digital ou PIN antes. Se o Android pedir PIN no meio, ele aparece para você digitar: eu nunca leio essa tela.",
+   "atencao": "É um poder de acessibilidade, por isso tem travas: só enxergo as Configurações, só faço ações da minha lista e a Trava do Hélio me desliga na hora.",
+   "dicas": [
+    "\"Ativar Hélio Toque\"",
+    "\"Desliga o Bloqueador automático\"",
+    "\"Liga o Bluetooth\""
+   ]
+  },
+  {
+   "id": "atualizacao",
+   "palavras": [
+    "atualizacao",
+    "versao nova",
+    "atualizar o helio"
+   ],
+   "titulo": "Atualização do Hélio",
+   "explica": "De 6 em 6 horas eu confiro se tem versão nova de teste no seu GitHub. Se tiver, aviso com pop-up; você toca em Atualizar e confirma com a digital.",
+   "normal": "Antes de instalar eu confiro o código do arquivo (SHA-256) e se a assinatura é a mesma do Hélio instalado. Se não for, recuso.",
+   "atencao": "Preciso do token do GitHub com acesso de leitura ao repositório do Hélio. Se o Play Protect barrar, pause ele só durante a instalação.",
+   "dicas": [
+    "\"Procurar atualização\"",
+    "\"Qual a sua versão?\""
+   ]
+  },
+  {
+   "id": "modo-alerta",
+   "palavras": [
+    "vermelho",
+    "modo alerta",
+    "aparelho em risco",
+    "comprometido"
+   ],
+   "titulo": "Hélio em alerta (vermelho)",
+   "explica": "Quando eu acho sinal de invasão (app com acesso perigoso, certificado estranho, root) ou a trava é acionada, eu e a cena ficamos vermelhos e os átomos aceleram.",
+   "normal": "Quando o problema é resolvido (ou você diz que conhece o app), eu volto ao dourado sozinho.",
+   "atencao": "Vermelho é sinal para agir: veja os detalhes ou use a trava.",
+   "dicas": [
+    "\"Tem algo suspeito?\"",
+    "\"Modo trava\""
+   ]
+  },
+  {
+   "id": "conversa",
+   "palavras": [
+    "conversar",
+    "problema",
+    "me ajuda",
+    "nao sei",
+    "comandos de conversa",
+    "navegar"
+   ],
+   "titulo": "Conversar com o Hélio",
+   "explica": "Pode me contar o problema do seu jeito: \"tá lento\", \"aparece propaganda do nada\", \"cliquei num link estranho\", \"roubaram meu celular\". Eu entendo e te levo para a solução. Quando eu sugerir algo, pode responder só \"sim\" ou \"não\".",
+   "normal": "Se eu não entender, eu pergunto mais ou te mostro as opções mais parecidas. Depois de liberar algo que eu pedi, diga \"feito\" que eu confiro de novo. \"Tenta de novo\" repete o último pedido, \"voltar\" volta ao pedido anterior e \"menu\" volta ao começo.",
+   "atencao": "Para ações que mexem no celular (travar, instalar, mudar ajustes), eu sempre peço o seu toque e, quando precisa, a digital.",
+   "dicas": [
+    "\"Tô com um problema\"",
+    "\"Por quê?\"",
+    "\"Sim\" / \"Não\"",
+    "\"Feito\"",
+    "\"Tenta de novo\"",
+    "\"Voltar\" / \"Menu\""
+   ]
+  },
+  {
+   "id": "rede-casa",
+   "palavras": [
+    "rede de casa",
+    "aparelhos conectados",
+    "vigiar a rede",
+    "aparelho novo",
+    "roteador",
+    "upnp",
+    "telnet"
+   ],
+   "titulo": "Vigia da rede de casa",
+   "explica": "Eu vejo quais aparelhos estão no mesmo Wi-Fi que você (TV, celulares, câmeras, impressora) e, se você mandar eu vigiar, aviso com pop-up quando entra um aparelho que nunca esteve na sua rede. Também olho o roteador por fora: Telnet, FTP, UPnP e página sem HTTPS.",
+   "normal": "O número é aproximado: celular em repouso às vezes não responde. Eu não vejo o que cada aparelho faz e não consigo expulsar ninguém (isso é no roteador). Nunca tento senhas.",
+   "atencao": "Aparelho que você não conhece: troque a senha do Wi-Fi ou bloqueie pelo roteador. Telnet ligado no roteador ou numa câmera é grave.",
+   "dicas": [
+    "\"Quem está no meu Wi-Fi?\"",
+    "\"Vigiar minha rede\"",
+    "\"O 3 é a TV da sala\"",
+    "\"Não conheço o 5\"",
+    "\"Checar roteador\""
+   ]
+  },
+  {
+   "id": "validacao-api",
+   "palavras": [
+    "api",
+    "manual de api",
+    "documentacao de api",
+    "webhook",
+    "token",
+    "idempotencia",
+    "oauth"
+   ],
+   "titulo": "Como saber se uma API é segura",
+   "explica": "API é o jeito de um sistema conversar com outro. Uma API bem feita: usa sempre HTTPS; exige autenticação forte (token, OAuth ou certificado) no cabeçalho, nunca na URL; não deixa chave ou senha de verdade no manual; assina os webhooks (para provar que o aviso veio dela); usa idempotência em pagamentos (para não cobrar em dobro); e tem ambiente de testes separado da produção.",
+   "normal": "Manual com exemplos, tokens de mentira (xxxx, SEU_TOKEN) e endereços https é o esperado.",
+   "atencao": "Desconfie de: endereço http sem S, token na URL, chave de verdade no documento, webhook sem assinatura, arquivo que pede sua senha ou te redireciona. Confirme sempre com quem enviou se o arquivo é o oficial.",
+   "dicas": [
+    "Abrir com → Hélio (arquivo HTML)",
+    "\"Verificar manual de API\"",
+    "Nunca use chave de produção em página de teste"
+   ]
+  },
+  {
+   "id": "golpes",
+   "palavras": [
+    "golpe",
+    "phishing",
+    "link falso",
+    "mensagem falsa",
+    "falso parente",
+    "mao fantasma",
+    "central falsa"
+   ],
+   "titulo": "Golpes por link e mensagem",
+   "explica": "Os golpes mais comuns: link que imita banco ou loja; pedido de código do WhatsApp/SMS; \"mudei de número\" pedindo Pix (falso parente); falsa central do banco (\"compra suspeita, ligue\"); taxa para liberar encomenda; prêmio ou dinheiro a receber; e pedido para instalar app de acesso remoto (mão fantasma).",
+   "normal": "Empresa séria não pede senha, código ou instalação de app por mensagem, e não tem pressa.",
+   "atencao": "Pressa + link + pedido de dado ou dinheiro = golpe até prova em contrário. Confirme sempre por outro canal (app oficial, ligação para o número antigo).",
+   "dicas": [
+    "Cole o link ou a mensagem aqui",
+    "Compartilhar → Hélio",
+    "\"Isso é golpe?\"",
+    "Abrir com → Hélio (HTML ou PDF)"
+   ]
+  }
+ ]
+}

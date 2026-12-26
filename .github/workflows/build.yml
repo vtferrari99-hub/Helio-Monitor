@@ -1,0 +1,107 @@
+name: Build APK
+
+# Segurança
+# - Cada push na main gera o APK de TESTE (release "ultima" do repositório Helio-Monitor), e só quando ele sai com a chave oficial.
+# - O repositório Helio-Monitor é público: a release "ultima" fica à vista de qualquer pessoa. Sem os segredos da chave nada é publicado.
+# - Fora do repositório Helio-Monitor (por exemplo num ramo de outro repositório) o build só testa e compila: não publica release.
+# - Ações fixadas por SHA, permissões mínimas e a chave apagada ao final.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: helio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # criar a release de teste
+    # a chave é a mesma do Zeus: o segredo (ZEUS_KEYSTORE_B64) fica guardado num "environment" com esse nome
+    environment: ZEUS_KEYSTORE_B64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          validate-wrappers: true
+
+      # Se existir o segredo ZEUS_KEYSTORE_B64, assina sempre com a mesma chave
+      - name: Preparar chave de assinatura
+        env:
+          KS_B64: ${{ secrets.ZEUS_KEYSTORE_B64 }}
+        run: |
+          umask 077
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/zeus.jks"
+            echo "ZEUS_KEYSTORE=$RUNNER_TEMP/zeus.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Testar os comandos do Hélio (botões fixos, sugestões, conversa)
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Compilar APK (release, com R8)
+        env:
+          ZEUS_KEYSTORE_PASSWORD: ${{ secrets.ZEUS_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk Helio.apk
+
+      # O APK de teste tem de continuar sabendo se atualizar (pelo repositório privado)
+      - name: Conferir o canal de atualização
+        run: |
+          mkdir -p "$RUNNER_TEMP/dext" && unzip -q -o Helio.apk 'classes*.dex' -d "$RUNNER_TEMP/dext"
+          grep -a -q "Helio-Monitor" "$RUNNER_TEMP"/dext/classes*.dex || { echo "::error::O APK de teste perdeu o canal de atualização."; exit 1; }
+          echo "canal de atualização ✓"
+
+      # O app confere a própria assinatura: sem a chave oficial ele se considera adulterado (a Wallet e as Gavetas não abrem)
+      - name: Conferir a assinatura
+        id: assinatura
+        run: |
+          AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          GOT=$("$AS" verify --print-certs Helio.apk | grep -m1 'SHA-256' | awk '{print $NF}')
+          WANT=$(grep -oP 'RELEASE_CERT_SHA256 = "\K[0-9a-fA-F]+' app/src/main/java/com/coffeelabs/monitor/data/ShieldLogic.kt)
+          if [ -n "$GOT" ] && [ "${GOT,,}" = "${WANT,,}" ]; then echo "assinatura oficial ✓"; echo "oficial=true" >> "$GITHUB_OUTPUT"; else echo "::warning::O APK NÃO saiu com a chave oficial: o app vai se considerar adulterado (Wallet e Gavetas não abrem), e a release não é publicada. Confira os segredos da chave."; fi
+
+      - name: Apagar a chave do runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/zeus.jks"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Helio
+          path: Helio.apk
+          retention-days: 3
+
+      # Publica o APK numa "release" para baixar direto pelo celular
+      - name: Publicar APK
+        if: github.ref == 'refs/heads/main' && github.repository == 'vtferrari99-hub/Helio-Monitor' && steps.assinatura.outputs.oficial == 'true'
+        run: |
+          # version.json: o Hélio lê isto para saber se tem versão nova (e confere o SHA-256 do APK)
+          VNAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          VCODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          SHA=$(sha256sum Helio.apk | cut -d' ' -f1)
+          # novidade em linguagem simples (app/novidades.txt); sem o arquivo, usa o título do commit
+          if [ -s app/novidades.txt ]; then RAW=$(head -n 1 app/novidades.txt); else RAW=$(git log -1 --format=%s); fi
+          NOTE=$(printf '%s' "$RAW" | head -c 300 | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read().strip()))')
+          printf '{"versionCode":%s,"versionName":"%s","sha256":"%s","size":%s,"notes":%s}\n' "$VCODE" "$VNAME" "$SHA" "$(stat -c%s Helio.apk)" "$NOTE" > version.json
+          cat version.json
+          gh release delete ultima --yes --cleanup-tag || true
+          gh release create ultima Helio.apk version.json --title "Hélio Monitor $VNAME (teste)" --notes "APK de teste gerado automaticamente a partir do commit ${GITHUB_SHA::7}." --target "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}

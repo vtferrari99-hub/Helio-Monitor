@@ -1,0 +1,1 @@
+Hélio Monitor 1.0.0: o Hélio, que era o guia do Zeus, ganhou o próprio app, em forma de átomo. Vieram os chats de segurança, a Wallet, o Earth e as abas; o treino dos bots, os Jogos, o BTC, os sites e o chat API ficaram no Zeus.

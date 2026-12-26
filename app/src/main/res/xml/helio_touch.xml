@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hélio Toque: só enxerga as Configurações do Android/Samsung e o app Deco (para bloquear aparelho na rede). Nada de outros apps. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/helio_touch_desc"
+    android:notificationTimeout="100"
+    android:packageNames="com.android.settings,com.samsung.android.lool,com.samsung.android.sm.devicesecurity,com.android.permissioncontroller,com.google.android.permissioncontroller,com.samsung.android.rampart,com.samsung.android.privacydashboard,com.samsung.android.sm,com.samsung.android.settings,com.android.nfc,com.tplink.tpm5" />

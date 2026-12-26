@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.64.0: o recorte arredondado do cenário dentro da notificação -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF05070C" />
+    <corners android:radius="18dp" />
+</shape>

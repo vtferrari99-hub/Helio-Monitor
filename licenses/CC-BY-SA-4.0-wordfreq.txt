@@ -1,0 +1,11 @@
+Lista de palavras do português (app/src/main/resources/zeus/palavras-pt.txt)
+
+Origem: wordfreq 3.1.1, de Robyn Speer (https://github.com/rspeer/wordfreq).
+As 40.000 palavras mais frequentes do português, sem acento e em minúsculas,
+só as de 4 letras ou mais.
+
+Os dados do wordfreq são distribuídos sob a licença Creative Commons
+Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+O código do wordfreq é Apache 2.0 (não entra no Zeus; só a lista de palavras).

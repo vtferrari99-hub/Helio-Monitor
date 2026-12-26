@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Esfera do Hélio (átomo de hélio, dourado) para os pop-ups -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#33FFC42E" android:pathData="M24,2a22,22 0 1,0 0.01,0z" />
+    <path android:fillColor="#FFC42E" android:pathData="M24,10a14,14 0 1,0 0.01,0z" />
+    <path android:fillColor="#B8860B" android:pathData="M24,17a7,7 0 1,0 0.01,0z" android:fillAlpha="0.35" />
+    <path android:fillColor="#FFFBE6" android:pathData="M20,14.5a4.5,4.5 0 1,0 0.01,0z" />
+    <path android:fillColor="#FFE27A" android:pathData="M41,13a2.6,2.6 0 1,0 0.01,0z" />
+    <path android:fillColor="#FFE27A" android:pathData="M7,32.4a2.6,2.6 0 1,0 0.01,0z" />
+</vector>

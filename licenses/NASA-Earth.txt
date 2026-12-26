@@ -1,0 +1,11 @@
+Imagens e dados do chat Earth (app/src/main/assets/earth)
+
+d5.bin a d7.bin, dia.webp: NASA Blue Marble (Shaded Relief and Bathymetry), NASA Earth Observatory.
+n5.bin a n7.bin, noite.webp, brilho.webp: NASA Black Marble, NASA Earth Observatory.
+  Obtidas dos pacotes npm @freetiler/nasa-bluemarble 1.0.17 e @freetiler/nasa-blackmarble 1.0.14 (FreeTiler.com, MIT).
+  Política de dados abertos da NASA: uso livre; o crédito é pedido, não exigido. Reagrupadas em blocos webp de 512 px.
+  Os polos do dia vêm do Blue Marble Next Generation (NASA), do pacote basemap-data.
+nuvens.webp: mapa de nuvens distribuído com o pacote npm three-globe (MIT), vindo do projeto turban/webgl-earth.
+  A licença original dessa imagem não foi confirmada: conferir antes de publicar o Zeus fora do uso pessoal.
+lugares.json: Natural Earth 5.1.2 (domínio público), com nomes em português revistos para o Zeus.
+neb.webp: desenhada para o Zeus.

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aviso tranquilo do Hélio (1.64.0): Firewall de prontidão ou com apps barrados e status "tudo seguro".
+     O cenário do visual escolhido, o Hélio de guarda no canto e o texto. Alertas e pioras ficam no padrão do Android. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="96dp"
+    android:layout_marginTop="4dp">
+
+    <ImageView
+        android:id="@+id/calmo_fundo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/zs_card_round"
+        android:clipToOutline="true"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/zs_fundo_noite" />
+
+    <ImageView
+        android:layout_width="56dp"
+        android:layout_height="70dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="14dp"
+        android:contentDescription="@null"
+        android:src="@drawable/zs_guarda" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="84dp"
+        android:orientation="vertical"
+        android:paddingTop="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/calmo_titulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:shadowColor="#99000000"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:textColor="#FFFFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/calmo_texto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="4"
+            android:shadowColor="#99000000"
+            android:shadowDy="1"
+            android:shadowRadius="3"
+            android:textColor="#FFE2EAF7"
+            android:textSize="13sp" />
+    </LinearLayout>
+</FrameLayout>

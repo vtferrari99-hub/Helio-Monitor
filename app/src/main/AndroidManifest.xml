@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Tempo de uso, dados por app e tamanho dos apps (o usuário concede em Configurações) -->
+    <!-- digital (BiometricPrompt): gavetas, códigos das notificações e destravar a trava de pânico -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Listar todos os apps instalados (uso pessoal, fora da Play Store) -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Bloqueador de chamadas: saber quem é contato (contatos nunca são bloqueados) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Internet só para o monitor do GitHub (o resto do Hélio continua offline) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- abrir o instalador do Android com o APK que o Hélio analisou -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- brilho e tempo da tela direto pelo Hélio (você autoriza uma vez) -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- ligar/desligar o Não perturbe pelo Hélio (você autoriza uma vez) -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Wi-Fi: ler a rede conectada para a varredura de segurança -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- radar de redes Wi-Fi: pedir ao Android uma varredura nova das redes ao redor (só escuta; não muda nem conecta em rede) -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- leitor NFC: ler a tag antes de o celular agir, e gravar as tags de comando do Hélio -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <!-- chat Campo: magnetômetro rápido (para ver o 60 Hz de fio ligado) e câmera só para o mapa pela câmera (ARCore, opcional) -->
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+    <!-- Ouvir os anúncios dos aparelhos da rede de casa (TV, impressora, câmera) -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- só para o Android mostrar o NOME do Wi-Fi (e detectar rede clonada). Opcional. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- guarda de rastreadores (só se você ligar): com o Hélio fechado, o Android só entrega os anúncios Bluetooth com a localização "o tempo todo". Opcional; nada sai do celular. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- avisar quando um aparelho Bluetooth novo conecta ("Dispositivos próximos") -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <!-- radar Bluetooth: só ESCUTA os anúncios dos aparelhos por perto (rastreadores). O Android exige a localização junto. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- 0.91.0: religar o firewall sozinho quando o celular reinicia (antes ele só voltava ao abrir o Hélio) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Comandos de voz: microfone do chat (toque no botão) e escuta "Hélio" (só se você ligar); reconhecimento só no aparelho, áudio não é guardado -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Escuta "Hélio, …" (0.54.0): só liga a seu pedido, com o app na tela; notificação fixa enquanto ouve -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- firewall: aviso fixo do serviço de VPN (tipo "isento", que o Android reserva a apps de VPN) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <!-- escuta "Hélio" com a tela apagada: o processador não dorme enquanto ela ouve -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Limpeza de arquivos: acesso a todos os arquivos (Android 11+) e permissão antiga (Android 10) -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"
+        tools:ignore="ScopedStorage" />
+
+    <application
+        android:name=".MonitorApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:requestLegacyExternalStorage="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MonitorHub">
+        <!-- Óculos Ray-Ban Meta (0.99.0): kit oficial da Meta. No modo desenvolvedor do Meta AI os dois ficam "0". -->
+        <meta-data android:name="com.meta.wearable.mwdat.APPLICATION_ID" android:value="${mwdat_application_id}" />
+        <meta-data android:name="com.meta.wearable.mwdat.CLIENT_TOKEN" android:value="${mwdat_client_token}" />
+        <!-- telemetria e relatório de falhas do kit da Meta: desligados -->
+        <meta-data android:name="com.meta.wearable.mwdat.ANALYTICS_OPT_OUT" android:value="true" />
+        <!-- "ler isso" (ML Kit embutido): sem o envio de métricas de uso para o Google -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
+        <!-- ARCore é opcional: o Hélio instala e roda sem ele; só o mapa do Campo precisa -->
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
+        <!-- conversa livre (0.70.0): o LiteRT-LM usa a GPU pelo OpenCL quando o celular tem; sem ela, roda na CPU -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.MonitorHub"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- tag NFC gravada pelo Hélio (tipo próprio): abre o Hélio e dispara só uma consulta da lista fixa -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="vnd.android.nfc" android:host="ext" android:pathPrefix="/coffeelabs.com.br:helio" />
+            </intent-filter>
+            <!-- "Abrir com Hélio" / compartilhar um APK: ele analisa antes de instalar -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+            </intent-filter>
+            <!-- "Abrir com Hélio" um manual/página HTML: ele lê o texto e diz se é seguro abrir -->
+            <intent-filter android:label="Hélio: é seguro?">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/xhtml+xml" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+            <intent-filter android:label="Hélio: é seguro?">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/pdf" />
+                <!-- link ou mensagem compartilhada: "é golpe?" -->
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <!--
+            Óculos: depois do registro, o Meta AI devolve você ao Hélio por heliooculos://. Esta tela não lê nada do endereço:
+            só traz o Hélio para a frente e fecha (outro app que abrir esse endereço não consegue fazer o Hélio agir).
+        -->
+        <activity
+            android:name=".guard.GlassesReturnActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="heliooculos" />
+            </intent-filter>
+        </activity>
+        <!--
+            1.58.0, "App de navegação": o Android entrega aqui os links que outros apps mandam abrir. Esta tela nunca abre o site:
+            confere o endereço, manda o link limpo para o navegador de verdade e para o suspeito numa folha com o motivo.
+            Do pedido de fora só se lê o endereço (http/https). Não mostra nada do Hélio e não fica nos apps recentes.
+        -->
+        <!-- 1.68.0: teclado de senhas do Hélio. Não tem teclas: não lê nem guarda o que você digita; só escreve a senha
+             que você escolher na gaveta Senhas (com a digital), sem passar pela área de transferência. -->
+        <service
+            android:name=".guard.HelioKeys"
+            android:label="Hélio · senhas"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/helio_keys" />
+        </service>
+        <!-- a gaveta Senhas aberta pelo teclado: só o próprio Hélio abre, fora dos recentes -->
+        <activity
+            android:name=".guard.SecretPickActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name=".guard.LinkGateActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+        <!-- "Compartilhar › Guardar nas Gavetas" (galeria, Meus Arquivos…): os arquivos só entram depois da digital -->
+        <activity-alias
+            android:name=".GuardarNasGavetas"
+            android:exported="true"
+            android:label="Guardar nas Gavetas"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/*" />
+            </intent-filter>
+        </activity-alias>
+        <!-- entrega o APK analisado ao instalador do Android (só a pasta privada do Hélio) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.apkcheck"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <!-- botão "Conheço" dos pop-ups -->
+        <receiver android:name=".guard.HelioPopupReceiver" android:exported="false" />
+        <!-- Hélio Toque: toca nos ajustes por você (só nas Configurações, só com sua digital) -->
+        <service
+            android:name=".guard.HelioTouchService"
+            android:exported="false"
+            android:label="Hélio Toque"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/helio_touch" />
+        </service>
+        <!-- Bluetooth conectou, USB ligado, VPN ligou e o botão "Fui eu" (pareamentos chegam pelo BtGuard, com o Hélio de pé) -->
+        <receiver android:name=".guard.ConnReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+        </receiver>
+        <!-- o Android chama aqui a cada Wi-Fi conectado (varredura da rede) -->
+        <receiver android:name=".guard.WifiReceiver" android:exported="false" />
+        <receiver android:name=".guard.LanReceiver" android:exported="false" />
+        <!-- o celular ligou: se o firewall estava ligado, ele sobe de novo (0.91.0) -->
+        <receiver android:name=".guard.BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <!-- resposta do instalador quando o Hélio instala por dentro -->
+        <receiver android:name=".guard.InstallResultReceiver" android:exported="false" />
+        <!-- o próprio Hélio foi atualizado: lembrete do Bloqueador automático -->
+        <receiver android:name=".guard.SelfUpdateReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- Triagem de chamadas: o Android consulta este serviço antes de o celular tocar -->
+        <service
+            android:name=".calls.ScreeningService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+        <!-- Trava do Hélio: administrador só com o poder de bloquear a tela -->
+        <receiver
+            android:name=".guard.HelioAdmin"
+            android:exported="true"
+            android:label="Trava do Hélio"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/helio_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+        <!-- botão "Travar agora" dos avisos graves -->
+        <receiver android:name=".guard.PanicReceiver" android:exported="false" />
+        <!-- 1.60.0: botões da notificação de música (só o Hélio manda para ele) -->
+        <receiver android:name=".control.MusicBarReceiver" android:exported="false" />
+        <!-- bloco "Trava Hélio" nas Configurações rápidas -->
+        <service
+            android:name=".guard.PanicTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_monitor"
+            android:label="Trava Hélio"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <!-- Escuta do chamado "Hélio": ouvido offline (Vosk) esperando só a palavra Hélio -->
+        <service
+            android:name=".voice.WakeService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+        <!-- Aba Notificações: o Android entrega as notificações aqui só depois que você liga o "Acesso a notificações". Só o sistema pode se ligar a ele. -->
+        <service
+            android:name=".guard.NotifService"
+            android:exported="true"
+            android:label="Hélio Notificações"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- botão "Silenciar 24 h" do aviso de visitas do GitHub -->
+        <receiver android:name=".github.VisitActionReceiver" android:exported="false" />
+        <!-- Firewall do Hélio: VPN local que só descarta a internet dos apps bloqueados. Só o sistema pode se ligar a ele. -->
+        <service
+            android:name=".guard.HelioFirewall"
+            android:exported="true"
+            android:foregroundServiceType="systemExempted"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

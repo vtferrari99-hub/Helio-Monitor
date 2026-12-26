@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Baixar volume (notificação de música do Hélio; a cor vem do código, conforme o tema do celular) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M4,9.5h3.5L12,5.5v13l-4.5,-4H4zM15,11h5v2h-5z" />
+</vector>

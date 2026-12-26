@@ -1,0 +1,79 @@
+# Régua de compreensão do Hélio (0.98.0): frase do jeito que se escreve <TAB> pedido que ela deveria virar.
+# O teste também usa todos os exemplos do cérebro (brain/SenseExamples.kt). Ele mostra no build quantas o Hélio acerta
+# e falha se o acerto cair abaixo do mínimo guardado no teste (FixedInteractionsTest.REGUA_MIN).
+# Gírias, abreviações e erros de digitação
+bat tá quanto?	Como está a bateria?
+qnt de bat vc acha q tem	Como está a bateria?
+como ta a bateira	Como está a bateria?
+da uma olhada na bateria	Como está a bateria?
+saude da bat	Saúde da bateria
+bateria viciada?	Saúde da bateria
+velocidade q a bateria cai	Velocidade de descarga
+bateria ta acabando mto rapido	Velocidade de descarga
+cel ta mto quente	Temperatura do celular
+temp do cel	Temperatura do celular
+quantos graus ta o cel	Temperatura do celular
+ram livre?	Abra RAM
+qual app ta comendo a ram	Quais apps usam mais RAM?
+quanto espaco tem no cel	Abra memória
+memoria do cel ta cheia?	Abra memória
+cel sem espaco	Liberar espaço
+fotos repetidas	Arquivos duplicados
+cel lerdo	Otimizar o celular
+o cel ta travando dms	Otimizar o celular
+qnto de dados gastei	Uso de dados
+qto tempo fiquei no insta hj	Tempo de tela
+q apps instalei essa semana	Apps instalados recentes
+meu cel foi hackeado?	Tem algo suspeito?
+tem spyware no meu cel?	Tem algo suspeito?
+tem keylogger aqui?	Tem algo suspeito?
+varre o cel agora	Varredura agora
+faz um scan	Varredura agora
+inspeciona o celular agora	Varredura agora
+quem usa meu microfone	Quem usa microfone e câmera?
+q app ve minha localizacao	Quem usa microfone e câmera?
+versao do android	Sistema
+net ta lenta?	Rede e Wi-Fi
+da uma checada no wi fi	Esse Wi-Fi é seguro?
+o wifi do aeroporto eh seguro?	Esse Wi-Fi é seguro?
+essa rede eh confiavel?	Esse Wi-Fi é seguro?
+quem ta no meu wi fi	Quem está no meu Wi-Fi?
+quem ta no meu uai fai	Quem está no meu Wi-Fi?
+tem gente no meu wi fi?	Quem está no meu Wi-Fi?
+quantos aparelhos tao conectados no wifi	Quem está no meu Wi-Fi?
+me avisa se entrar alguem no wifi	Vigiar minha rede
+quem entrou no wifi de madrugada	Histórico da rede
+o roteador ta seguro?	Checar roteador
+tem porta aberta no modem?	Checar roteador
+recebi esse sms do banco eh golpe?	Isso é golpe?
+isso eh phishing?	Isso é golpe?
+mostra as cameras	Minhas câmeras
+cade minhas cameras	Minhas câmeras
+proxima camera	Mudar de câmera
+add camera nova	Adicionar câmera
+alguem tentou parear cmg?	Guarda
+vai chove amanha	Vai chover amanhã?
+previsao pra amanha	Vai chover amanhã?
+como ta o tempo hj	Como está o clima?
+clima em sp	Como está o clima?
+github teve novidade?	O que aconteceu no GitHub?
+quantas visitas no github	Visitas do GitHub
+alertas do dependabot	Alertas de segurança do GitHub
+quem foi bloqueado hj	Quem foi bloqueado?
+meus avisos	Meus alertas
+kd meus alertas	Meus alertas
+exibe meus alertas	Meus alertas
+resumao do cel	Resumo do celular
+exibe o resumo do celular	Resumo do celular
+oq vc sabe fazer	O que você sabe fazer?
+qto ta o bitcoin	Cotação do dólar e do Bitcoin
+qto ta o dolar hj	Cotação do dólar e do Bitcoin
+meus chats	Meus chats
+o q saiu do cel hj	O que saiu do celular hoje?
+status de seguranca	Status de segurança
+tem atualizacao do helio?	Procurar atualização
+oq vc nao entendeu	O que você não entendeu?
+cerebro do helio	Cérebro do Hélio
+aula do helio	Aula do Hélio
+por que vc ta amarelo	qual o alerta?
+liga o blutu	Liga o Bluetooth
