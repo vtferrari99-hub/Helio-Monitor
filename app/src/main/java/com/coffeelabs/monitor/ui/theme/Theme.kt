@@ -152,7 +152,7 @@ object ThemeNow {
     var goalDark by androidx.compose.runtime.mutableStateOf(true)
 
     /** O visual de agora (1.52.0): dia, anoitecer, noite ou espaço. */
-    fun look(dark: Boolean) = ThemeLook.of(ThemePhase.of(dark, dusk), com.coffeelabs.monitor.ui.kit.SceneStyle.space, com.coffeelabs.monitor.ui.kit.SceneStyle.rain, com.coffeelabs.monitor.ui.kit.SceneStyle.hole)
+    fun look(dark: Boolean) = ThemeLook.of(ThemePhase.of(dark, dusk), com.coffeelabs.monitor.ui.kit.SceneStyle.space, com.coffeelabs.monitor.ui.kit.SceneStyle.rain, com.coffeelabs.monitor.ui.kit.SceneStyle.hole, com.coffeelabs.monitor.ui.kit.SceneStyle.photo)
 
     /** O botão de tema mostra para onde ele leva: dia → anoitecer → noite → espaço → dia. */
     fun icon(dark: Boolean) = when (LookOrder.next(look(dark), LookOrderNow.state)) {
@@ -161,6 +161,7 @@ object ThemeNow {
         ThemeLook.SPACE -> Ic.planet
         ThemeLook.RAIN -> Ic.rain
         ThemeLook.HOLE -> Ic.blackHole
+        ThemeLook.PHOTO -> Ic.image
         ThemeLook.DAY -> Ic.sun
     }
 

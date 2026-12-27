@@ -22,9 +22,9 @@ class MinimalLogicTest {
         // desligar uma parte apaga o geral
         val almost = MinimalLogic.set(MinimalLogic.master(true), Part.NO_FLOOR, false)
         assertFalse(MinimalLogic.allOn(almost))
-        assertEquals("7 de 8 partes ligadas", MinimalLogic.countText(almost))
+        assertEquals("6 de 7 partes ligadas", MinimalLogic.countText(almost))
         assertEquals("Nenhuma parte ligada", MinimalLogic.countText(emptySet()))
-        assertEquals("1 de 8 partes ligada", MinimalLogic.countText(one))
+        assertEquals("1 de 7 partes ligada", MinimalLogic.countText(one))
     }
 
     @Test fun chavesUnicas() {

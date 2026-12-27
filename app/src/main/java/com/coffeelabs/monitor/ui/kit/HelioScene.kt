@@ -192,6 +192,9 @@ fun HelioScene(modifier: Modifier = Modifier, kind: SceneKind = SceneKind.GRID, 
         tween(ThemeSpeed.ms.coerceAtLeast(1), easing = androidx.compose.animation.core.CubicBezierEasing(0.455f, 0.03f, 0.515f, 0.955f)),
         label = "buraco",
     )
+    // 2.10.0: a sua foto (Configurações → Fundos) chega e sai no ritmo da troca de fundo; no alerta ela some
+    val photoOn = animateFloatAsState(if (SceneStyle.photo) 1f else 0f, tween(ThemeSpeed.ms.coerceAtLeast(1)), label = "foto")
+    val photoCalm = animateFloatAsState(if (Helio.alarm) 0f else 1f, tween(900), label = "fotoAlerta")
     // no alerta o disco e a esfera ficam vermelhos (se a chave estiver ligada)
     val holeAlert by animateFloatAsState(if (Helio.alarm && HoleLook.alertRed) 1f else 0f, tween(900), label = "buracoAlerta")
     val holeSky = holeOn > 0.01f && kind !in setOf(SceneKind.STORM, SceneKind.FIRE, SceneKind.VAULT, SceneKind.LATTICE)
@@ -405,6 +408,12 @@ fun HelioScene(modifier: Modifier = Modifier, kind: SceneKind = SceneKind.GRID, 
         if (hole > 0.01f) {
             val img = holeImg
             if (img != null) drawHole(img, hole) else drawHoleFallback(hole, sweep / 360f, holeAlert, HoleLook.style.mode, HoleLook.orbit)
+        }
+        // 2.10.0: a sua foto cobre o céu (some nos chats com cenário próprio e no alerta: o vermelho vence)
+        val photo = PhotoBack.image
+        if (photo != null) {
+            val photoMix = PhotoLogic.mix(photoOn.value, maxOf(fire, vault, storm, lattice), photoCalm.value)
+            if (photoMix > 0.01f) drawPhotoBack(photo, photoMix, PhotoBack.dim)
         }
         val fwArt = spaceFw
         if (fire > 0.01f && fwArt != null) drawSpaceFirewall(fwArt, fire, fwWide, fwUnfold.value, look, drift, System.currentTimeMillis())

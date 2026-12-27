@@ -90,6 +90,29 @@ object NowLogic {
         HelioBarLogic.Net.NADA -> Tile(Go.REDE, "Rede", "Sem rede", if (n.wifiOn == false) "Wi-Fi desligado" else "sem internet agora", "Sem rede", if (n.ready) Tone.WARN else Tone.PLAIN)
     }
 
+    /**
+     * 2.9.0: os cartões ficaram estreitos (98 dp), então o texto é encurtado sem mudar o que ele diz:
+     * "2 apps barrados" → "2 barrados", "economia desligada" → "economia off"…
+     */
+    fun compact(text: String): String = when {
+        text == "nenhum app barrado" -> "nada barrado"
+        text.endsWith(" app barrado") -> text.removeSuffix(" app barrado") + " barrado"
+        text.endsWith(" apps barrados") -> text.removeSuffix(" apps barrados") + " barrados"
+        text == "nada suspeito" -> "tudo certo"
+        text == "sem proteção agora" -> "sem proteção"
+        text == "toque para ligar" -> "toque aqui"
+        text == "tudo travado, menos o Hélio" -> "tudo travado"
+        text == "esperando você decidir" -> "a decidir"
+        text == "abre com a digital" -> "pede digital"
+        text == "economia ligada" -> "economia"
+        text == "economia desligada" -> "sem economia"
+        text == "hora de carregar" -> "carregar já"
+        text == "Wi-Fi desligado" -> "Wi-Fi off"
+        text == "sem internet agora" -> "sem internet"
+        text.startsWith("o último ") -> text.removePrefix("o último ").removePrefix("foi ")
+        else -> text
+    }
+
     /** O que os cofres dizem na lista: aberto agora ou não. */
     data class Locks(val wallet: Boolean = false, val hidden: Boolean = true, val vault: Boolean = false)
 

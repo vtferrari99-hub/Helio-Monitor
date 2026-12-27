@@ -240,7 +240,10 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 1.37.0: fundo do Hélio (original ou espaço), escolhido nas configurações. A cena lê de [com.coffeelabs.monitor.ui.kit.SceneStyle]. */
     private var backdrop = com.coffeelabs.monitor.ui.kit.Backdrop.of(uiPrefs.getString("fundo", null))
+        // 2.10.0: a foto foi escolhida como fundo, mas a imagem não está mais no aparelho: volta para a noite
+        .let { if (it == com.coffeelabs.monitor.ui.kit.Backdrop.PHOTO && !com.coffeelabs.monitor.ui.kit.PhotoBack.exists(ctx)) com.coffeelabs.monitor.ui.kit.Backdrop.ORIGINAL else it }
         .also {
+            com.coffeelabs.monitor.ui.kit.SceneStyle.photo = it == com.coffeelabs.monitor.ui.kit.Backdrop.PHOTO
             com.coffeelabs.monitor.ui.kit.SceneStyle.space = it == com.coffeelabs.monitor.ui.kit.Backdrop.SPACE
             com.coffeelabs.monitor.ui.kit.SceneStyle.rain = it == com.coffeelabs.monitor.ui.kit.Backdrop.RAIN
             com.coffeelabs.monitor.ui.kit.SceneStyle.hole = it == com.coffeelabs.monitor.ui.kit.Backdrop.HOLE
@@ -280,10 +283,16 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
             backdrop == com.coffeelabs.monitor.ui.kit.Backdrop.SPACE,
             backdrop == com.coffeelabs.monitor.ui.kit.Backdrop.RAIN,
             backdrop == com.coffeelabs.monitor.ui.kit.Backdrop.HOLE,
+            backdrop == com.coffeelabs.monitor.ui.kit.Backdrop.PHOTO,
         )
         // 1.88.0: na ordem arrumada no chat Fundos (pulando os desligados)
-        val look = com.coffeelabs.monitor.ui.theme.LookOrder.next(now, com.coffeelabs.monitor.ui.theme.LookOrderNow.state)
+        showLook(com.coffeelabs.monitor.ui.theme.LookOrder.next(now, com.coffeelabs.monitor.ui.theme.LookOrderNow.state))
+    }
+
+    /** 2.10.0: vai direto para um visual (o botão de visual anda um passo; escolher a foto leva direto para ela). */
+    fun showLook(look: com.coffeelabs.monitor.ui.theme.ThemeLook) {
         backdrop = when {
+            look.photo -> com.coffeelabs.monitor.ui.kit.Backdrop.PHOTO
             look.space -> com.coffeelabs.monitor.ui.kit.Backdrop.SPACE
             look.rain -> com.coffeelabs.monitor.ui.kit.Backdrop.RAIN
             look.hole -> com.coffeelabs.monitor.ui.kit.Backdrop.HOLE
@@ -292,6 +301,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         com.coffeelabs.monitor.ui.kit.SceneStyle.space = look.space
         com.coffeelabs.monitor.ui.kit.SceneStyle.rain = look.rain
         com.coffeelabs.monitor.ui.kit.SceneStyle.hole = look.hole
+        com.coffeelabs.monitor.ui.kit.SceneStyle.photo = look.photo
         _dark.value = look.phase.dark
         _dusk.value = look.phase.dusk
         uiPrefs.edit().putBoolean("dark", look.phase.dark).putBoolean("dusk", look.phase.dusk).putString("fundo", backdrop.id).apply()

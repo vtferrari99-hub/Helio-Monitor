@@ -148,7 +148,7 @@ internal fun ChatsSheet(vm: MonitorViewModel, onAction: (ChatAction) -> Unit, co
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(if (side) SideBg else Color(0xFF04060C))) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(if (side) ColorLook.barBg else Color(0xFF04060C))) {
         val density = LocalDensity.current
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
@@ -200,6 +200,8 @@ internal fun ChatsSheet(vm: MonitorViewModel, onAction: (ChatAction) -> Unit, co
             )
             Box(Modifier.align(Alignment.CenterStart).offset(x = listW - 1.dp).width(1.dp).fillMaxHeight().zIndex(1f).background(SideEdge))
             if (!rooms.locked) SideGrip(rail, { if (it != rail) SideLook.setRail(ctx, it) }, Modifier.align(Alignment.CenterStart).offset(x = listW - 13.dp).zIndex(2f))
+            // 2.8.0: as cores da barra de chats, abertas pela paleta no alto dela
+            BarPop(Modifier.align(Alignment.TopStart).helioTopPadding().padding(top = 4.dp).offset(x = listW + 8.dp).width(if (rail) 380.dp else 256.dp).zIndex(3f)) { vm.openSettings() }
             return@BoxWithConstraints
         }
         // ---------- a lista ----------

@@ -23,8 +23,13 @@ object DockLogic {
     /** Ele dança com música tocando. Aparelho em risco vence: em alerta ele não dança (vermelho e átomos correndo é sinal de perigo). */
     fun dances(playing: Boolean, alarm: Boolean): Boolean = playing && !alarm
 
-    /** Ritmo dos átomos: dançando giram no dobro da velocidade calma (o alerta, 4x, continua mais rápido que isso). */
-    const val DANCE_TEMPO = 0.5f
+    /** Ritmo dos átomos: dançando giram no triplo da velocidade calma (2.9.0; era o dobro). O alerta, 4x, continua mais rápido que isso. */
+    const val DANCE_TEMPO = 0.34f
+
+    /** 2.9.0: a dança ficou uma vez e meia mais rápida. Batida (sobe e desce), gingado (vai e volta) e ondas, em ms (eram 520, 1040 e 1560). */
+    const val BEAT_MS = 350
+    const val SWAY_MS = 700
+    const val WAVE_MS = 1050
     fun tempo(dancing: Boolean): Float = if (dancing) DANCE_TEMPO else 1f
 
     // ---------- voo até o canto ----------
@@ -57,8 +62,118 @@ object DockLogic {
         else -> card
     }
 
-    /** Toque no Hélio: abre o som; com um pop-up aberto, fecha. */
-    fun onTapHelio(card: Card): Card = if (card == Card.NONE) Card.SOUND else Card.NONE
+    /** Toque no Hélio (no alto): abre o som; com um pop-up aberto, fecha. */
+    fun onTapHelio(card: Card): Card = onTapHelio(card, low = false, hasNotes = false)
+
+    /**
+     * 2.8.0, Hélio embaixo ([low]): o toque nele abre os avisos ao lado dele, se houver algum ([hasNotes]); sem avisos,
+     * abre o som, como sempre. Com um pop-up aberto, fecha.
+     */
+    fun onTapHelio(card: Card, low: Boolean, hasNotes: Boolean): Card = when {
+        card != Card.NONE -> Card.NONE
+        low && hasNotes -> Card.NOTES
+        else -> Card.SOUND
+    }
+
+    /** Com o Hélio embaixo, os dois pop-ups abrem perto dele (2.9.0: o som também), então ele não voa. No alto, voa como sempre. */
+    fun stays(card: Card, low: Boolean): Boolean = low && card != Card.NONE
+
+    /**
+     * 2.9.0, com a fila de cartões à direita ([side]): os avisos moram no card do Hélio, então o toque nele abre
+     * sempre o som. Sem a fila (outros chats, celular fechado), vale a regra da 2.8.0.
+     */
+    fun onTapHelio(card: Card, low: Boolean, hasNotes: Boolean, side: Boolean): Card =
+        onTapHelio(card, low, hasNotes && !side)
+
+    /** Toque no card do Hélio (na fila da direita): abre os avisos ali; abertos, fecha. Com o som aberto, troca para os avisos. */
+    fun onTapCard(card: Card): Card = if (card == Card.NOTES) Card.NONE else Card.NOTES
+
+    /**
+     * 2.9.0: com o card à direita ([side]), aviso novo só acende o card; só aviso de risco ([risk]) ainda abre o
+     * pop-up sozinho. Sem o card, todo aviso novo abre, como antes.
+     */
+    fun onQueue(card: Card, empty: Boolean, fresh: Boolean, side: Boolean, risk: Boolean): Card = when {
+        !side -> onQueue(card, empty, fresh)
+        card == Card.NONE && fresh && risk -> Card.NOTES
+        // aberto pelo card, o pop-up fica até você fechar, mesmo vazio (aí ele diz que não há avisos)
+        else -> card
+    }
+
+    /** O que o card do Hélio diz dos avisos: os novos, o total, ou nada. */
+    fun cardNotes(fresh: Int, total: Int, locked: Boolean): String = when {
+        locked -> "trancado"
+        fresh == 1 -> "1 novo"
+        fresh > 1 -> "$fresh novos"
+        total == 1 -> "1 aviso"
+        total > 1 -> "$total avisos"
+        else -> "sem avisos"
+    }
+
+    /** O mesmo, para o card estreito (só ícone e uma palavra). */
+    fun cardNotesShort(fresh: Int, total: Int, locked: Boolean): String = when {
+        locked -> "—"
+        fresh > 0 -> if (fresh > 9) "9+" else "+$fresh"
+        else -> if (total > 99) "99+" else "$total"
+    }
+
+    /** O estado do Hélio em duas linhas curtas para o card: "atento: bateria em 15%" vira "atento" e "bateria em 15%". */
+    fun cardState(label: String, thinking: Boolean = false, download: String? = null): Pair<String, String> {
+        if (download != null) return "baixando" to download.substringAfterLast(" · ")
+        if (thinking) return "pensando…" to ""
+        val i = label.indexOf(": ")
+        val (state, detail) = when {
+            i > 0 -> label.substring(0, i) to label.substring(i + 2)
+            label == "monitorando ao vivo" -> "vigiando" to "ao vivo"
+            label == "vigiando a madrugada" -> "vigiando" to "madrugada"
+            else -> label to ""
+        }
+        // "bateria em 15%" → "bateria 15%" (o card é estreito)
+        return state to detail.replace(Regex(" em (?=\\d)"), " ")
+    }
+
+    // ---------- pop-up do som com a capa (2.9.0) ----------
+    /** 2.9.1: o pop-up do som ficou menor. Largura máxima (dp) quando abre acima do Hélio (era 430). */
+    const val SOUND_MAX_W = 340
+
+    /** Abaixo desta largura (dp) o pop-up é estreito: as teclas e o volume ficam em duas linhas (era 380). */
+    const val SOUND_NARROW = 308
+
+    /**
+     * Altura mínima (dp) do pop-up do som: 196 largo, 236 estreito (eram 280 e 332); com o teclado aberto, 156.
+     * Sem o acesso a notificações ele tem o aviso e o botão: 8 a mais.
+     */
+    fun soundHeight(narrow: Boolean, compact: Boolean, access: Boolean = true): Int =
+        (if (compact) 156 else if (narrow) 236 else 196) + (if (access) 0 else 8)
+
+    /** Linhas de comando: 1 = teclas e volume lado a lado; 2 = uma embaixo da outra; 0 = só as teclas (estreito, com o teclado aberto). */
+    fun soundRows(narrow: Boolean, compact: Boolean): Int = if (!narrow) 1 else if (compact) 0 else 2
+
+    /** A linha embaixo do nome, no pop-up com capa: artista e app; sem o acesso a notificações, como ligar. */
+    fun coverSub(artist: String, app: String, playing: Boolean, access: Boolean): String {
+        val who = listOf(artist, app).filter { it.isNotBlank() }.joinToString(" · ")
+        return when {
+            who.isNotEmpty() -> who
+            !access -> "Para ver o nome e a capa, ligue o acesso a notificações do Hélio."
+            playing -> ""
+            else -> "O tocar chama o último app de música"
+        }
+    }
+
+    /** Título curto do cartão de avisos: as novas, ou o total. */
+    fun slimHead(fresh: Int, total: Int): String = when {
+        fresh == 1 -> "1 nova"
+        fresh > 1 -> "$fresh novas"
+        else -> countLabel(total)
+    }
+
+    /** Altura (dp) da lista do cartão pequeno: três linhas e o começo da quarta; com o teclado aberto, duas. Aviso aberto: mais [OPEN_ROOM]. */
+    const val SLIM_LIST = 172
+    const val SLIM_LIST_TYPING = 104
+    const val OPEN_ROOM = 96
+    fun slimList(typing: Boolean): Int = if (typing) SLIM_LIST_TYPING else SLIM_LIST
+
+    /** O aviso numa linha só: quebras de linha viram espaço. */
+    fun oneLine(text: String): String = text.replace(Regex("\\s+"), " ").trim()
 
     fun countLabel(n: Int): String = if (n == 1) "1 notificação" else "$n notificações"
 
@@ -116,6 +231,10 @@ object DockLogic {
 
     fun progress(positionMs: Long, durationMs: Long): Float =
         if (durationMs <= 0L) 0f else (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+
+    /** Dedo na barra de volume deitada (2.9.0): esquerda = 0%, direita = 100%. [x] medido a partir do começo da barra. */
+    fun volumeAtX(x: Float, width: Float): Int =
+        if (width <= 0f) 0 else ((x / width).coerceIn(0f, 1f) * 100f).roundToInt()
 
     /** Dedo na barra de volume em pé: em cima = 100%, embaixo = 0%. [y] medido a partir do alto da barra. */
     fun volumeAt(y: Float, height: Float): Int =

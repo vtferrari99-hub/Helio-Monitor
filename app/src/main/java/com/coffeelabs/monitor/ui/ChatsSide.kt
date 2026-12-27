@@ -10,6 +10,8 @@ import android.os.BatteryManager
 import android.os.PowerManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -140,7 +142,8 @@ object NowBus {
 }
 
 internal val SideBg = Color(0xFF0C0F16)
-internal val SideEdge = Color(0xFF232A3A)
+/** A linha entre a lista e o chat: um branco leve, para servir em qualquer cor da barra (2.8.0). */
+internal val SideEdge = Color(0x1FFFFFFF)
 private val Ink = Color(0xFFF4F7FC)
 private val Soft = Color(0xFFA9B1CC)
 private val Amber = Color(0xFFFFC65C)
@@ -150,8 +153,20 @@ private val TileInk = Color(0xFF06080E)
 /** O alto da lista fixa: título, busca e o botão que encolhe. Só com ícones, fica só o botão que abre. */
 @Composable
 internal fun SideHead(rail: Boolean, editing: Boolean, searching: Boolean, onSearch: () -> Unit, onRail: () -> Unit, onDone: () -> Unit) {
+    // 2.8.0: a paleta abre as cores da barra de chats ali mesmo
+    val colors: @Composable () -> Unit = {
+        SideKey("Mudar a cor da barra de chats", { ColorLook.barPop = !ColorLook.barPop }, if (ColorLook.barPop) 0.16f else 0f) {
+            Icon(Ic.palette, null, tint = KeyInk, modifier = Modifier.size(19.dp))
+        }
+    }
+    if (rail) {
+        Column(Modifier.fillMaxWidth()) {
+            Box(Modifier.height(52.dp), contentAlignment = Alignment.Center) { SideKey("Abrir a lista com os nomes", onRail) { SideGlyph(open = false) } }
+            colors()
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (rail) { SideKey("Abrir a lista com os nomes", onRail) { SideGlyph(open = false) }; return@Row }
         Text(
             "Chats", style = TextStyle(fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Ink),
             modifier = Modifier.weight(1f).semantics { heading() },
@@ -160,6 +175,7 @@ internal fun SideHead(rail: Boolean, editing: Boolean, searching: Boolean, onSea
             "Pronto", style = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Ink),
             modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF2F5FE0)).clickable(role = Role.Button, onClick = onDone).padding(horizontal = 16.dp, vertical = 12.dp),
         ) else {
+            colors()
             SideKey(if (searching) "Fechar a busca" else "Buscar chat", onSearch, if (searching) 0.16f else 0.06f) {
                 Icon(Ic.search, null, tint = KeyInk, modifier = Modifier.size(19.dp))
             }
@@ -199,7 +215,7 @@ internal fun LazyListScope.sideRows(
 ) {
     fun row(c: ChatsLogic.Item, helio: Boolean = false) = item(key = c.key) { SideRow(c, rail, line(c.key), badge(c.key), helio) { onOpen(c) } }
     fun lane(key: String, text: String, first: Boolean) = item(key = key) {
-        if (rail) { if (!first) Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(1.dp).background(Color(0xFF262D3E))) } else Text(
+        if (rail) { if (!first) Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f))) } else Text(
             text.uppercase(), style = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = 0.8.sp, color = Color(0xFF9AA2C0)),
             modifier = Modifier.padding(start = 10.dp, top = 12.dp, bottom = 5.dp).semantics { heading() },
         )
@@ -233,11 +249,14 @@ private fun FootKey(icon: ImageVector, text: String, onClick: () -> Unit) {
 @Composable
 private fun SideRow(item: ChatsLogic.Item, rail: Boolean, line: NowLogic.Line?, badge: String?, helio: Boolean, onClick: () -> Unit) {
     val art = ChatsLogic.art(item)
-    val mono = MinimalLook.has(MinimalLogic.Part.CLEAN_ORBITS) && !item.open && !helio
+    // 2.9.0: todos os chats na mesma cor; o aberto fica na cor oposta (as duas seguem a cor da barra)
+    val tile = if (item.open) ColorLook.pickBg else ColorLook.iconBg
+    val ink = Color(if (item.open) ColorLogic.PICK_INK else ColorLogic.ICON_INK)
+    val tileShape = RoundedCornerShape(13.dp)
     val spoken = listOfNotNull(item.name, line?.text, if (item.open) "aberto" else null).joinToString(", ")
     Row(
         Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(18.dp))
-            .background(if (item.open) Color(0xFF232938) else Color.Transparent)
+            .background(if (item.open) Color.White.copy(alpha = 0.13f) else Color.Transparent)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = spoken; selected = item.open }
             .padding(horizontal = if (rail) 0.dp else 9.dp),
@@ -245,13 +264,19 @@ private fun SideRow(item: ChatsLogic.Item, rail: Boolean, line: NowLogic.Line?, 
         horizontalArrangement = if (rail) Arrangement.Center else Arrangement.spacedBy(12.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(if (mono) Color(0xFF4A5680) else Color(art.c2)), contentAlignment = Alignment.Center) {
-                if (art.icon != null) Icon(iconOf(art.icon), null, tint = if (mono) Color.White else TileInk, modifier = Modifier.size(20.dp))
-                else Text(art.initial, style = TextStyle(fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (mono) Color.White else TileInk))
+            Box(
+                Modifier.size(38.dp)
+                    .then(if (item.open) Modifier.shadow(10.dp, tileShape, ambientColor = tile, spotColor = tile) else Modifier)
+                    .clip(tileShape).background(tile)
+                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.04f))), tileShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (art.icon != null) Icon(iconOf(art.icon), null, tint = ink, modifier = Modifier.size(20.dp))
+                else Text(art.initial, style = TextStyle(fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink))
             }
             if (badge != null) Box(
                 Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp).height(20.dp).widthIn(min = 20.dp)
-                    .clip(RoundedCornerShape(10.dp)).background(Color(0xFFFFB938)).border(2.dp, SideBg, RoundedCornerShape(10.dp)).padding(horizontal = 5.dp),
+                    .clip(RoundedCornerShape(10.dp)).background(Color(0xFFFFB938)).border(2.dp, ColorLook.barBg, RoundedCornerShape(10.dp)).padding(horizontal = 5.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(badge, style = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 12.sp, color = Color(0xFF1A1000)), maxLines = 1) }
         }

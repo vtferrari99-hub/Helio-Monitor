@@ -1,10 +1,11 @@
-versao: 1.0.0
+versao: 1.1.0
 # Manual do Hélio
 # Formato (lido pelo chat Manual): "## Seção", "### Grupo", "- o que você diz | o que o Hélio faz"; outras linhas = texto de abertura.
 # REGRA: toda versão nova atualiza este arquivo (a "versao" acima e a seção Novidades). O teste ManualTest trava o build se esquecer.
 
 ## Novidades
 O que mudou nas últimas versões.
+- 1.1.0 | O layout do Zeus 2.10.0 chegou ao Hélio. Fold aberto: Hélio embaixo, perto do teclado, com as falas saindo dele; cartões "Agora" em fila à direita. Balões e barra de chats com cor à escolha. Som com a capa da música. Configurações em lista, em vidro. Sua foto como fundo.
 - 1.0.0 | O Hélio Monitor nasce do Zeus 2.6.0. O Hélio, que era o guia do Zeus, agora é o dono do app, em forma de átomo. Vieram os chats de segurança, a Wallet, o Earth e as abas; o treino dos bots, os Jogos, o BTC, os sites e o chat API ficaram no Zeus.
 
 ## Como usar
@@ -16,7 +17,8 @@ Fale do seu jeito: os exemplos são só um caminho. O Hélio aceita variações,
 - a primeira, a segunda, opção 3, a última | Escolhe a opção da última resposta (as que mexem no celular aparecem para o seu toque).
 - sim | A conversa não mostra botões (só o de atualizar e o da trava). Quando o Hélio oferece algo, o "sim" segue; se mexe no celular, o botão aparece para o seu toque.
 - (botão de visual, na seção do botão dourado) | Seletor único: cada toque anda um passo, dia → anoitecer → noite (horizonte e chão em grade) → espaço (galáxia e planeta) → dia. O ícone mostra o próximo. Na troca, uma gota cai no botão e ondas de água varrem a tela. Vale para todos os chats, abas e pop-ups.
-- (toque no Hélio, no chat inicial) | Ele flutua até o canto e abre o som: o que está tocando, anterior, tocar/pausar, próxima e o volume em pé (arraste o dedo). Tocar na tela do chat fecha e ele volta. Com música tocando, ele dança.
+- (toque no Hélio, no chat inicial) | Abre o som com a capa da música: nome, artista, tempo, anterior, tocar/pausar, próxima e o volume deitado. Com o Hélio embaixo abre acima dele e as falas sobem; no alto, ele voa até o canto. O X fecha. Com música, ele dança.
+- (card "Hélio", na fila da direita, Fold aberto) | Mostra o estado dele e quantos avisos há; acende com aviso novo. Tocar abre os avisos ali, encostados no card; tocar de novo fecha. Só aviso de risco abre sozinho.
 - (seta para baixo, embaixo do pop-up do som) | Abre todos os avisos do Hélio, do mais novo, com a hora. "Pôr no chat" leva sem tirar do cartão; o X apaga só aquele; "Apagar todas" pede um segundo toque. Nada sai sozinho (a trava só esconde). Ponto âmbar = aviso novo.
 - (aviso no meio da conversa) | O Hélio vai para o canto e abre as notificações sem travar o chat: dá para continuar escrevendo. O X do cartão fecha sem apagar; os avisos continuam na seta do pop-up do som.
 - voltar (botão do Android) | Dentro de um chat, fecha o chat (a conversa vai para as lembranças dele) e volta para o Geral.
@@ -36,7 +38,7 @@ Todos ficam numa lista só, no botão de chats. Em qualquer chat ou aba, toque n
 - Campo | Detector magnético e caça: telas Busca, Carro, Mapa, Rastreador e Quarto. Só lê os sensores com a tela aberta.
 - Wallet | Cripto: gráfico do SOL, saldo e a sua carteira Solana para receber e enviar SOL e USDC, trocar SOL e USDC na hora e o bot que protege o seu SOL. Digital para entrar; sem print. Fixo: não pode ser apagado.
 - USBc | A porta USB-C: trava USB (liga e desliga com a digital), o que está plugado agora, um card por aparelho com a linha do tempo dele e a lista de confiança. Fixo: não pode ser apagado.
-- Fundos | A ordem do botão de visual: setas sobem e descem, a chave pula um visual, "Testar a ordem" e "Voltar ao padrão". Diga "buraco negro depois do dia" ou "pular a chuva". Fixo: não pode ser apagado.
+- Fundos | A ordem do botão de visual: setas sobem e descem, a chave pula um visual, "Testar a ordem" e "Voltar ao padrão"; e a sua foto como fundo. Diga "buraco negro depois do dia" ou "pular a chuva". Também em Configurações → Fundos. Fixo.
 - Alertas | Tudo o que o Hélio viu e achou suspeito (apps, arquivos recebidos e avisos), com a chave "Conheço / Não conheço" ao lado de cada item. Fixo: não pode ser apagado.
 - Earth | A Terra vista do satélite, na hora de agora: gire com um dedo, abra dois para o zoom, dê dois toques para ir até o lugar, ou peça ("mostra o Japão"). Toque no Hélio para a aula. Tudo no celular, sem internet e sem a sua localização. Fixo: não pode ser apagado.
 - Manual | Este chat: os comandos e chats do Hélio. Fixo: não pode ser apagado.
@@ -55,7 +57,10 @@ Todos ficam numa lista só, no botão de chats. Em qualquer chat ou aba, toque n
 ### Tela grande (Fold aberto)
 - (sozinho) lista de chats ao lado | Com o Fold aberto, a lista fica à esquerda e o chat à direita. Cada linha diz a situação do chat (ligado, trancado, quantos alertas), nunca saldo, código ou o que foi falado.
 - (puxe ou toque na barrinha do meio) encolher a lista | Fica só com os ícones e o chat ganha espaço. O botão ao lado da lupa e o "Chats" dos comandos fazem o mesmo. O Hélio lembra como você deixou.
-- (no chat do Hélio) quadro "Agora" | Firewall, alertas, bateria e rede em quatro cartões; tocar abre o chat ou responde ali. Quando você conversa, ele vira uma faixa fina.
+- (no chat do Hélio) quadro "Agora" | Firewall, alertas, bateria e rede em quatro cartões, em fila na direita; tocar abre o chat ou responde ali. Com o teclado aberto, viram ícone e valor.
+- (no chat do Hélio) Hélio embaixo | Ele fica acima da barra de escrever e sobe junto com o teclado; as falas saem dele. Tocar nele abre os avisos (sem avisos, o som).
+- (toque num balão do Hélio) | Abre as cores dos balões ali mesmo: Dourado (a de fábrica), Multicor, Azul, Violeta, Petróleo, Rosa, Verde ou Âmbar. "Mais ajustes" leva às Configurações.
+- (paleta no alto da barra de chats) | Abre as cores da barra e da lista de chats: Grafite, Azul, Violeta, Petróleo, Vinho, Verde ou Âmbar.
 
 ## Conversa
 ### Navegação
@@ -78,7 +83,10 @@ Todos ficam numa lista só, no botão de chats. Em qualquer chat ou aba, toque n
 ### Lembranças e personalidade
 - chame a api, ligue para…, mande mensagem…, faz um pix…, desligue o celular | "Isso eu não consigo", com o motivo verdadeiro e um caminho que existe. Chave achada dentro de um app é dele: o Hélio não usa.
 - (pedido de ação sem comando: "peça um uber", "tire uma foto") | Diz que não consegue e que não há comando para isso, com os palpites mais próximos. A conversa livre não responde pedido de ação.
-- (botão de configurações, na seção do botão dourado) | Como o Hélio te chama (salvar ou tirar o nome), a conta do Drive ("Verificar conta", e-mail escondido até tocar em Mostrar) e o Teclado: velocidade de abrir e de fechar (de 0,20 s a 2,00 s), com teste.
+- (botão de configurações, na seção do botão dourado) | Lista de itens em quatro grupos; cada um mostra o valor de agora e abre a edição só daquela função. Celular fechado: tela inteira em vidro. Fold aberto: pop-up no alto, lista à esquerda e edição à direita.
+- (Configurações → Seu nome, Conta do Drive, Teclado) | Como o Hélio te chama; a conta do Drive ("Verificar conta", e-mail escondido até tocar em Mostrar); velocidade de abrir e de fechar o teclado (0,20 s a 2,00 s), com teste.
+- (Configurações → Fundos) | A ordem do botão de visual, a velocidade da troca e "Sua foto": uma imagem do aparelho como fundo, com a barra de escurecer. O seletor é o do Android (sem acesso à galeria); a cópia fica só no Hélio, sem local e data.
+- (Configurações → Aberturas, Velocidade das animações) | A abertura do Hélio, a longa e a velocidade dela num lugar só; e a velocidade de pop-ups, telas e esfera, juntas ou uma a uma.
 - me chama de Ana, pode me chamar de Ana, meu nome é Ana | Troca o nome com que o Hélio te chama. Na primeira abertura ele pergunta uma vez.
 - lembre que …, memórias, esqueça a 2 | Lembranças do chat aberto (não guarda token nem cartão). No chip de lembranças ficam também as últimas conversas: a seta reabre, a lixeira apaga.
 - limpar conversa | Apaga as falas do chat (as lembranças ficam).

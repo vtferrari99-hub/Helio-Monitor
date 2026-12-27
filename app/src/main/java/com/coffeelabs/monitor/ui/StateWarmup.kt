@@ -26,8 +26,11 @@ internal object StateWarmup {
             com.coffeelabs.monitor.ui.kit.Look2.on; com.coffeelabs.monitor.ui.kit.Look2.balloons; com.coffeelabs.monitor.ui.kit.Look2.longIntro
             com.coffeelabs.monitor.ui.kit.OrbTrack.home; com.coffeelabs.monitor.ui.kit.OrbTrack.strip; com.coffeelabs.monitor.ui.kit.OrbTrack.flying
             ChatsDrawer.panel; ChatsDrawer.home; SideLook.rail
+            ColorLook.balloon; ColorLook.bar; ColorLook.lowClosed; ColorLook.pop; ColorLook.barPop; TalkLow.lift; TalkLow.liftShown; TalkLow.fresh; TalkLow.total; TalkLow.risk; TalkLow.locked; TalkLow.notesOpen; TalkLow.thinking; TalkLow.download; TalkLow.cardTaps; TalkLow.cardAt
             EarthView.warm()
-            SceneStyle.space; SceneStyle.rain; SceneStyle.hole
+            SceneStyle.space; SceneStyle.rain; SceneStyle.hole; SceneStyle.photo
+            com.coffeelabs.monitor.ui.kit.PhotoBack.image; com.coffeelabs.monitor.ui.kit.PhotoBack.has; com.coffeelabs.monitor.ui.kit.PhotoBack.busy; com.coffeelabs.monitor.ui.kit.PhotoBack.failed; com.coffeelabs.monitor.ui.kit.PhotoBack.dimPercent
+            GlassBack.image; SettingsNav.last
             FieldLive.level; FieldLive.intensity
             HeadingLive.azimuth
             com.coffeelabs.monitor.ui.theme.LookOrderNow.state
@@ -39,7 +42,10 @@ internal object StateWarmup {
         runCatching { HoleLook.load(ctx) }
         runCatching { MinimalLook.load(ctx) }
         runCatching { SideLook.load(ctx) }
+        runCatching { ColorLook.load(ctx) }
         runCatching { com.coffeelabs.monitor.ui.kit.AnimSpeed.load(ctx) }
+        // 2.10.0: a foto do fundo (antes da ordem, que precisa saber se ela existe)
+        runCatching { com.coffeelabs.monitor.ui.kit.PhotoBack.load(ctx) }
         runCatching { com.coffeelabs.monitor.ui.theme.LookOrderNow.load(ctx) }
         // 2.5.0: a lista de lugares do chat Earth
         runCatching { com.coffeelabs.monitor.data.EarthPlaces.load(ctx) }

@@ -43,50 +43,52 @@ import com.coffeelabs.monitor.ui.theme.T
 import com.coffeelabs.monitor.ui.theme.Helio
 
 /**
- * Configurações → ANIMAÇÕES (1.102.0): uma barra só, "Velocidade", de 0,5x (metade do tempo) a 2x (o dobro), que vale
- * para todas as animações do Hélio, e o "Testar" com um pop-up de mentira. Quem quiser mais pode tocar em "Ajustar cada
- * parte" (abertura, pop-ups, telas e esfera, cada uma com a sua barra). Arrastar já vale na tela; ao soltar, fica
+ * Configurações → Velocidade das animações (1.102.0; 2.10.0: tela própria). Uma barra "Todas juntas", de 0,5x (metade
+ * do tempo) a 2x (o dobro), que vale para pop-ups, telas e esfera, o "Testar" com um pop-up de mentira e, embaixo, uma
+ * barra para cada parte. A velocidade da abertura mora em Aberturas. Arrastar já vale na tela; ao soltar, fica
  * guardado só neste celular.
  */
 @Composable
 internal fun AnimSpeedSettings() {
     val ctx = LocalContext.current
-    var parts by remember { mutableStateOf(false) }
-    Text("ANIMAÇÕES", style = T.label, color = Depth.muted)
-    val values = Part.values().map { AnimSpeed.percent(it) }
+    val values = AnimParts.map { AnimSpeed.percent(it) }
     val all = AnimSpeedLogic.allValue(values)
     SpeedBar(
-        title = "Velocidade",
+        title = "Todas juntas",
         percent = all ?: AnimSpeedLogic.clamp(values.sum() / values.size),
         mixed = all == null,
-        onChange = { AnimSpeed.setAll(ctx, it, save = false) },
+        onChange = { v -> AnimParts.forEach { AnimSpeed.set(ctx, it, v, save = false) } },
         onDone = { AnimSpeed.saveAll(ctx) },
     )
     Text(
         if (all == null) "Cada parte está numa velocidade; arrastar aqui põe todas iguais."
-        else "Abertura, pop-ups, telas e esfera. 0,5x leva metade do tempo; 2x, o dobro.",
+        else "Pop-ups, telas e esfera. 0,5x leva metade do tempo; 2x, o dobro.",
         style = T.small, color = Depth.muted,
     )
     PopPreview()
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PanelButton(if (parts) "Esconder as partes" else "Ajustar cada parte", Modifier.weight(1f)) { parts = !parts }
-        PanelButton("Normal", Modifier.weight(1f)) { if (all != AnimSpeedLogic.DEFAULT) AnimSpeed.setAll(ctx, AnimSpeedLogic.DEFAULT) }
-    }
-    if (parts) Part.values().forEach { part ->
-        val p = AnimSpeed.percent(part)
+    AnimParts.forEach { part ->
         SpeedBar(
-            title = part.title, percent = p,
+            title = part.title, percent = AnimSpeed.percent(part),
             onChange = { AnimSpeed.set(ctx, part, it, save = false) },
             onDone = { AnimSpeed.saveAll(ctx) },
         )
-        val extra = if (part == Part.ABERTURA) " Dura ${AnimSpeedLogic.seconds(AnimSpeed.intro(HoleIntroLogic.PLAY_MS))}." else ""
-        Text(part.note + extra, style = T.small, color = Depth.muted)
+        Text(part.note, style = T.small, color = Depth.muted)
+    }
+    PanelButton("Voltar ao normal", Modifier.fillMaxWidth()) {
+        if (all != AnimSpeedLogic.DEFAULT) { AnimParts.forEach { AnimSpeed.set(ctx, it, AnimSpeedLogic.DEFAULT, save = false) }; AnimSpeed.saveAll(ctx) }
     }
 }
 
+/** As partes desta tela (a abertura tem a barra dela em Aberturas). */
+internal val AnimParts: List<Part> = Part.values().filter { it != Part.ABERTURA }
+
+/** "1x · normal" quando pop-ups, telas e esfera estão iguais; null = cada uma numa velocidade. */
+internal fun animSummary(): String? =
+    AnimSpeedLogic.allValue(AnimParts.map { AnimSpeed.percent(it) })?.let { "${AnimSpeedLogic.label(it)} · ${AnimSpeedLogic.feel(it)}" }
+
 /** Uma barra: o nome, o valor ("1,25x · calma") e, embaixo, as marcas 0,5x, Normal 1x e 2x. */
 @Composable
-private fun SpeedBar(title: String, percent: Int, mixed: Boolean = false, onChange: (Int) -> Unit, onDone: () -> Unit) {
+internal fun SpeedBar(title: String, percent: Int, mixed: Boolean = false, onChange: (Int) -> Unit, onDone: () -> Unit) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = T.bodyStrong, color = Depth.text, modifier = Modifier.weight(1f))

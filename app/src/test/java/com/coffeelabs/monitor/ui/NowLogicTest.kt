@@ -80,6 +80,29 @@ class NowLogicTest {
         assertEquals(true, NowLogic.line("chat:geral", Now(), Locks(), "bateria em 14%", true)?.warn)
     }
 
+    @Test fun textoCurtoDoCartaoCompacto() {
+        // 2.9.0: o cartão tem 98 dp; o valor cabe em 10 letras e a linha de baixo em 12
+        val casos = listOf(
+            Now(), Now(ready = true), Now(ready = true, fwRunning = true, fwBlocked = 1), Now(ready = true, fwRunning = true, fwTotal = true),
+            Now(ready = true, fwBlocked = 3), Now(ready = true, locked = true), Now(ready = true, alerts = 0), Now(ready = true, alerts = 4),
+            Now(ready = true, alerts = 2, alertAt = agora - 3_600_000L), Now(ready = true, alerts = 2, alertAt = agora - 86_400_000L * 40),
+            Now(ready = true, battery = 12), Now(ready = true, battery = 80, saving = true), Now(ready = true, battery = 100, charging = true),
+            Now(ready = true, net = HelioBarLogic.Net.DADOS, wifiOn = false), Now(ready = true, net = HelioBarLogic.Net.NADA), Now(ready = true, net = HelioBarLogic.Net.WIFI),
+            Now(ready = true, fwRunning = true, fwBlocked = 120),
+        )
+        for (n in casos) for (t in NowLogic.tiles(n, agora, sp)) {
+            assertTrue(NowLogic.compact(t.value), NowLogic.compact(t.value).length <= 10)
+            assertTrue(NowLogic.compact(t.note), NowLogic.compact(t.note).length <= 12)
+        }
+        assertEquals("2 barrados", NowLogic.compact(NowLogic.apps(2)))
+        assertEquals("1 barrado", NowLogic.compact(NowLogic.apps(1)))
+        assertEquals("nada barrado", NowLogic.compact(NowLogic.apps(0)))
+        assertEquals("ontem", NowLogic.compact("o último foi ontem"))
+        assertEquals("faz 5 dias", NowLogic.compact("o último faz 5 dias"))
+        // o que não tem forma curta fica como está
+        assertEquals("conectado", NowLogic.compact("conectado"))
+    }
+
     @Test fun cabeNoCartao() {
         val casos = listOf(Now(), Now(ready = true), Now(ready = true, fwRunning = true, fwBlocked = 120, alerts = 99, alertAt = agora - 86_400_000L * 40, battery = 100, charging = true))
         for (n in casos) for (t in NowLogic.tiles(n, agora, sp)) {

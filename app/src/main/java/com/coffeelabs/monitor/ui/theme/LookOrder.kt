@@ -7,15 +7,19 @@ import androidx.compose.runtime.setValue
  * A ordem do botão de visual (1.88.0), arrumada no chat Fundos. Sem Android, para dar para testar.
  * - A ordem é a lista dos seis visuais; os "pulados" ficam na lista mas o botão passa por cima deles.
  * - Sempre ficam pelo menos [MIN_ON] ligados, para o botão ter para onde ir.
- * - Sem nada guardado vale a ordem de sempre: dia → anoitecer → noite → espaço → chuva → buraco negro.
+ * - Sem nada guardado vale a ordem de sempre: dia → anoitecer → noite → espaço → chuva → buraco negro → sua foto.
+ * - 2.10.0: "Sua foto" só vale com uma imagem escolhida. Sem imagem ela fica em [State.gone]: o botão passa por cima
+ *   e ela não conta para os [MIN_ON] ligados (com ou sem imagem), para o botão nunca ficar sem ter para onde ir.
  */
 object LookOrder {
 
     const val MIN_ON = 2
     val DEFAULT: List<ThemeLook> = ThemeLook.values().toList()
 
-    data class State(val order: List<ThemeLook> = DEFAULT, val off: Set<ThemeLook> = emptySet()) {
-        val on: List<ThemeLook> get() = order.filter { it !in off }
+    data class State(val order: List<ThemeLook> = DEFAULT, val off: Set<ThemeLook> = emptySet(), val gone: Set<ThemeLook> = emptySet()) {
+        val on: List<ThemeLook> get() = order.filter { it !in off && it !in gone }
+        /** Os ligados sem contar a foto (são eles que garantem o mínimo). */
+        val base: List<ThemeLook> get() = order.filter { it !in off && it != ThemeLook.PHOTO }
     }
 
     /** O próximo visual depois de [current]. Se [current] estiver pulado, segue da posição dele na ordem. */
@@ -26,7 +30,7 @@ object LookOrder {
         if (i < 0) return on.first()
         for (k in 1..s.order.size) {
             val c = s.order[(i + k) % s.order.size]
-            if (c !in s.off) return c
+            if (c !in s.off && c !in s.gone) return c
         }
         return current.next()
     }
@@ -52,7 +56,7 @@ object LookOrder {
     /** Liga ou pula. Pular o penúltimo ligado não vale (ficaria só um). */
     fun setOn(s: State, look: ThemeLook, on: Boolean): State = when {
         on -> s.copy(off = s.off - look)
-        s.on.size <= MIN_ON && look !in s.off -> s
+        look != ThemeLook.PHOTO && s.base.size <= MIN_ON && look !in s.off -> s
         else -> s.copy(off = s.off + look)
     }
 
@@ -72,12 +76,13 @@ object LookOrder {
         }
         DEFAULT.forEach { seen.add(it) }
         val st = State(seen.toList(), off)
-        return if (st.on.size < MIN_ON) st.copy(off = emptySet()) else st
+        return if (st.base.size < MIN_ON) st.copy(off = emptySet()) else st
     }
 
     // ---------- o que se diz no chat Fundos ----------
 
     private val names: List<Pair<ThemeLook, Regex>> = listOf(
+        ThemeLook.PHOTO to Regex("(?:minha |sua )?(?:foto|imagem)"),
         ThemeLook.HOLE to Regex("buraco(?: negro)?"),
         ThemeLook.RAIN to Regex("(?:noite )?chuvosa|chuva"),
         ThemeLook.SPACE to Regex("espaco"),
@@ -138,14 +143,17 @@ object LookOrder {
             if (n == s && c.look !in s.off) s to "Não dá para pular ${c.look.label}: ficariam menos de $MIN_ON visuais no botão."
             else n to "Pronto: o botão pula ${c.look.label}. ${describe(n)}"
         }
-        is Cmd.Use -> setOn(s, c.look, true).let { it to "Pronto: ${c.look.label} volta para o botão. ${describe(it)}" }
-        Cmd.Reset -> State().let { it to "Voltei para a ordem de sempre. ${describe(it)}" }
+        is Cmd.Use -> if (c.look in s.gone) s to "Ainda não tem foto: escolha uma imagem em Configurações → Fundos."
+        else setOn(s, c.look, true).let { it to "Pronto: ${c.look.label} volta para o botão. ${describe(it)}" }
+        Cmd.Reset -> State(gone = s.gone).let { it to "Voltei para a ordem de sempre. ${describe(it)}" }
         Cmd.Show -> s to describe(s)
     }
 
     /** "Ordem: Dia → Buraco negro → Noite (pulados: Noite chuvosa)." */
     fun describe(s: State): String =
-        "Ordem: " + s.on.joinToString(" → ") { it.label } + (if (s.off.isEmpty()) "." else " (pulados: ${s.order.filter { it in s.off }.joinToString(", ") { it.label }}).")
+        "Ordem: " + s.on.joinToString(" → ") { it.label } + s.order.filter { it in s.off && it !in s.gone }.let { skipped ->
+            if (skipped.isEmpty()) "." else " (pulados: ${skipped.joinToString(", ") { it.label }})."
+        }
 }
 
 /** A ordem de agora (guardada em "ui", chave "ordem_fundos"), para o botão de visual e o chat Fundos. */
@@ -157,10 +165,17 @@ object LookOrderNow {
     fun load(ctx: android.content.Context) {
         app = ctx.applicationContext
         state = LookOrder.decode(ctx.applicationContext.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE).getString("ordem_fundos", null))
+            .copy(gone = gone(com.coffeelabs.monitor.ui.kit.PhotoBack.exists(ctx)))
     }
 
+    private fun gone(hasPhoto: Boolean): Set<ThemeLook> = if (hasPhoto) emptySet() else setOf(ThemeLook.PHOTO)
+
+    /** 2.10.0: a imagem foi escolhida ([has]) ou tirada: "Sua foto" entra ou sai do botão. */
+    fun photo(has: Boolean) { state = state.copy(gone = gone(has)) }
+
     fun set(s: LookOrder.State) {
-        state = s
+        // a foto continua valendo (ou não) como estava: quem manda nisso é [photo]
+        state = s.copy(gone = state.gone)
         app?.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE)?.edit()?.putString("ordem_fundos", LookOrder.encode(s))?.apply()
     }
 }

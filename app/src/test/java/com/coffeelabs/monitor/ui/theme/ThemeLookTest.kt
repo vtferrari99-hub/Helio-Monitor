@@ -20,7 +20,9 @@ class ThemeLookTest {
         val seen = mutableSetOf<ThemeLook>()
         repeat(6) { seen += l; l = l.next() }
         assertEquals(ThemeLook.DAY, l)
-        assertEquals(ThemeLook.values().toSet(), seen)
+        // 2.10.0: a foto fica fora desta volta (só entra na ordem com uma imagem escolhida) e, saindo dela, volta ao dia
+        assertEquals(ThemeLook.values().toSet() - ThemeLook.PHOTO, seen)
+        assertEquals(ThemeLook.DAY, ThemeLook.PHOTO.next())
     }
 
     @Test fun espacoEhUmaNoiteComOutroCeu() {
@@ -46,6 +48,11 @@ class ThemeLookTest {
         assertEquals(ThemeLook.HOLE, ThemeLook.of(ThemePhase.NIGHT, space = false, rain = false, hole = true))
         assertEquals(ThemeLook.DUSK, ThemeLook.of(ThemePhase.DUSK, space = false, rain = false, hole = true))
         assertTrue(ThemeLook.HOLE.hole && ThemeLook.HOLE.phase.dark && !ThemeLook.HOLE.rain)
+        // 2.10.0: a sua foto é um fundo de noite; de dia e no anoitecer vale o céu deles
+        assertEquals(ThemeLook.PHOTO, ThemeLook.of(ThemePhase.NIGHT, space = false, rain = false, hole = false, photo = true))
+        assertEquals(ThemeLook.DAY, ThemeLook.of(ThemePhase.DAY, space = false, photo = true))
+        assertTrue(ThemeLook.PHOTO.photo && ThemeLook.PHOTO.phase.dark && !ThemeLook.PHOTO.hole && !ThemeLook.PHOTO.space)
+        assertEquals("Sua foto", ThemeLook.DAY.goingTo(ThemeLook.PHOTO))
     }
 
     @Test fun botaoDizParaOndeLeva() {

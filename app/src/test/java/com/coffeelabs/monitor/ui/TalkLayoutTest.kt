@@ -143,4 +143,43 @@ class TalkLayoutTest {
         assertEquals(0f, TalkLayout.columnHeight(0), 0.0001f)
         assertEquals(44f * 5 + 8f * 4, TalkLayout.columnHeight(5), 0.0001f)
     }
+
+    // ---------- 2.8.0: Hélio embaixo ----------
+    @Test fun helioEmbaixoNaTelaGrandeENoFechadoSoSeLigar() {
+        assertTrue(TalkLayout.low(talk = true, side = true, closedToo = false))
+        assertFalse(TalkLayout.low(talk = true, side = false, closedToo = false))
+        assertTrue(TalkLayout.low(talk = true, side = false, closedToo = true))
+        // fora da conversa (painéis, Firewall, Wallet) nada muda
+        assertFalse(TalkLayout.low(talk = false, side = true, closedToo = true))
+    }
+
+    @Test fun helioEmbaixoEncolheComOTeclado() {
+        assertEquals(TalkLayout.LOW_BIG, TalkLayout.lowScale(1f), 0.0001f)
+        assertEquals(TalkLayout.LOW_SMALL, TalkLayout.lowScale(0f), 0.0001f)
+        assertTrue(TalkLayout.lowScale(0.5f) > TalkLayout.LOW_SMALL && TalkLayout.lowScale(0.5f) < TalkLayout.LOW_BIG)
+        assertEquals(TalkLayout.LOW_BIG, TalkLayout.lowScale(7f), 0.0001f)
+        // embaixo ele é menor que no alto: sobra tela para as falas
+        assertTrue(TalkLayout.LOW_BIG < TalkLayout.HELIO_BIG)
+    }
+
+    @Test fun cartoesEncolhemComTecladoOuListaAbertaNaConversa() {
+        assertFalse(TalkLayout.slimCards(typing = false, listOpen = false, talking = true))
+        assertFalse(TalkLayout.slimCards(typing = false, listOpen = true, talking = false))
+        assertTrue(TalkLayout.slimCards(typing = false, listOpen = true, talking = true))
+        assertTrue(TalkLayout.slimCards(typing = true, listOpen = false, talking = false))
+    }
+
+    @Test fun larguraDaFilaDeCartoes() {
+        // 2.9.0: cartões quase quadrados e compactos (98 por 86), com a lista de chats aberta ou não
+        assertEquals(98f, TalkLayout.cardsWidth(slim = false, listOpen = false), 0.001f)
+        assertEquals(98f, TalkLayout.cardsWidth(slim = false, listOpen = true), 0.001f)
+        assertEquals(66f, TalkLayout.cardsWidth(slim = true, listOpen = true), 0.001f)
+        assertTrue(TalkLayout.CARD_H / TalkLayout.CARDS_W in 0.8f..1f)
+        // a conversa deixa o espaço da fila mais as duas margens; sem fila, a margem de sempre
+        assertEquals(122f, TalkLayout.lowEnd(cards = true, slim = false, listOpen = false), 0.001f)
+        assertEquals(90f, TalkLayout.lowEnd(cards = true, slim = true, listOpen = false), 0.001f)
+        assertEquals(14f, TalkLayout.lowEnd(cards = false, slim = false, listOpen = false), 0.001f)
+        // com a lista aberta (chat de 434 dp) ainda sobra mais da metade para as falas
+        assertTrue(434f - 14f - TalkLayout.lowEnd(true, slim = false, listOpen = true) >= 217f)
+    }
 }

@@ -79,6 +79,34 @@ object TalkLayout {
     /** Curva suave (começa e termina devagar), a mesma na ida e na volta. */
     fun ease(t: Float): Float { val x = clamp(t); return x * x * (3f - 2f * x) }
 
+    // ---------- 2.8.0: Hélio embaixo, perto da barra de escrever ----------
+    /** Tamanho do Hélio embaixo: com espaço e com o teclado aberto (ele sobe junto e encolhe). */
+    const val LOW_BIG = 0.50f
+    const val LOW_SMALL = 0.36f
+    fun lowScale(open: Float): Float = LOW_SMALL + (LOW_BIG - LOW_SMALL) * open.coerceIn(0f, 1f)
+
+    /**
+     * O Hélio fica embaixo, ao lado da barra de escrever, com as falas saindo dele? Na tela grande ([side]: a lista de
+     * chats fixa ao lado), sempre; com o celular fechado, só se você ligar nas Configurações ([closedToo]).
+     */
+    fun low(talk: Boolean, side: Boolean, closedToo: Boolean): Boolean = talk && (side || closedToo)
+
+    /** A fila de cartões "Agora" na direita do chat (dp): inteira, mais estreita com a lista de chats aberta, e só ícone e valor. */
+    const val CARDS_W = 98f
+    const val CARDS_NARROW = 98f
+    /** 2.9.0: os cartões ficaram quase quadrados e compactos (98 por 86 dp). */
+    const val CARD_H = 86f
+    const val CARDS_SLIM = 66f
+    const val CARDS_EDGE = 12f
+
+    /** Os cartões encolhem para ícone e valor com o teclado aberto, e com a lista de chats aberta durante a conversa. */
+    fun slimCards(typing: Boolean, listOpen: Boolean, talking: Boolean): Boolean = typing || (listOpen && talking)
+
+    fun cardsWidth(slim: Boolean, listOpen: Boolean): Float = if (slim) CARDS_SLIM else if (listOpen) CARDS_NARROW else CARDS_W
+
+    /** Espaço (dp) que a conversa deixa à direita: o da fila de cartões, quando ela está na tela. */
+    fun lowEnd(cards: Boolean, slim: Boolean, listOpen: Boolean): Float = if (cards) cardsWidth(slim, listOpen) + CARDS_EDGE * 2f else 14f
+
     /** Altura da coluna (dp) com [count] botões. */
     fun columnHeight(count: Int): Float = if (count <= 0) 0f else count * BUTTON + (count - 1) * GAP
 }

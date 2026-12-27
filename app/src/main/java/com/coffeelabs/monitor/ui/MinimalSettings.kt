@@ -54,7 +54,6 @@ object MinimalLook {
 internal fun MinimalSettings() {
     val ctx = LocalContext.current
     val on = MinimalLook.on
-    Text("MINIMALISTA", style = T.label, color = Depth.muted)
     MinimalToggle("Modo minimalista", "Liga ou desliga todas as partes abaixo de uma vez. ${MinimalLogic.countText(on)}.", MinimalLogic.allOn(on), strong = true) {
         MinimalLook.set(ctx, MinimalLogic.master(it))
     }

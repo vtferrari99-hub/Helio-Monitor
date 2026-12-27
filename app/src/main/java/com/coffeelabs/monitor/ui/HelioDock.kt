@@ -101,11 +101,9 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val cardShape = RoundedCornerShape(28.dp)
 private val listShape = RoundedCornerShape(24.dp)
 private val pillShape = RoundedCornerShape(22.dp)
 private val SoundBlue = Color(0xFF5B9BFF)
-private val SoundBlueDeep = Color(0xFF2F6FD6)
 
 /**
  * O Hélio do chat inicial com o som e as notificações (1.43.0). Fica numa camada por cima da tela, para poder sair
@@ -116,7 +114,9 @@ private val SoundBlueDeep = Color(0xFF2F6FD6)
  * - Toque nele: voa para o canto e abre o pop-up do som (música, tempo em onda, anterior / tocar / próxima e o volume
  *   em pé). Tocar na tela do chat fecha e ele volta. Fora do pop-up, a seta para baixo abre as notificações do Hélio.
  * - Aviso que chega no meio da conversa: mesmo voo, e abrem as notificações com botão de fechar. O chat não escurece
- *   e continua na sua mão. Cada aviso tem "Pôr no chat" e o X; no fim, "Apagar todas".
+ *   e continua na sua mão. 2.8.0: o cartão ficou pequeno, uma linha por aviso ([SlimNotesCard]); tocar na linha abre o
+ *   aviso com "Pôr no chat" e "Apagar". Com o Hélio embaixo ([low]) ele não voa: o cartão abre logo acima dele, e o
+ *   toque nele abre os avisos (o som fica no botão de música do cartão; sem avisos, o toque abre o som).
  *
  * Nada de login, internet ou gravação: botões de mídia e volume do próprio Android, e o nome da música lido na hora
  * pelo acesso a notificações que o Hélio já tem ([NowPlaying]).
@@ -139,6 +139,12 @@ internal fun HelioDock(
     compact: Boolean = false,
     /** Até onde as notificações abertas no meio da conversa cobrem a tela (px a partir do alto; 0 = não cobrem): a conversa desce para baixo delas. */
     onCover: (Float) -> Unit = {},
+    /** 2.8.0: o Hélio mora embaixo, perto da barra de escrever: os avisos abrem pequenos, logo acima dele, sem ele voar. */
+    low: Boolean = false,
+    /** Espaço à direita do cartão de avisos, com o Hélio embaixo (o da fila de cartões "Agora"). */
+    sideGap: androidx.compose.ui.unit.Dp = 16.dp,
+    /** 2.9.0: a fila de cartões "Agora" está na tela: os avisos moram no card do Hélio (abrem ali), e o toque no Hélio abre sempre o som. */
+    side: Boolean = false,
 ) {
     val ctx = LocalContext.current.applicationContext
     val media = remember { MediaControl(ctx) }
@@ -207,18 +213,37 @@ internal fun HelioDock(
         card = DockLogic.Card.NONE
     }
 
-    // aviso novo abre as notificações sozinho (sem passar por cima do pop-up do som)
-    LaunchedEffect(deck, card) {
+    // 2.9.0: o card do Hélio, na fila da direita, mostra quantos avisos há; o toque nele abre (ou fecha) os avisos
+    androidx.compose.runtime.SideEffect {
+        TalkLow.fresh = fresh.size; TalkLow.total = deck.size; TalkLow.risk = fresh.any { it.tone == 2 }
+        TalkLow.locked = locked; TalkLow.notesOpen = card == DockLogic.Card.NOTES
+    }
+    val taps = TalkLow.cardTaps
+    var tapsDone by remember { mutableIntStateOf(taps) }
+    LaunchedEffect(taps) {
+        if (taps != tapsDone) {
+            tapsDone = taps
+            if (card == DockLogic.Card.NOTES) close() else card = DockLogic.onTapCard(card)
+        }
+    }
+    // fechou: as falas descem junto com o pop-up, sem esperar ele sumir
+    LaunchedEffect(card) { if (card == DockLogic.Card.NONE) TalkLow.lift = 0f }
+
+    // aviso novo abre as notificações sozinho (sem passar por cima do pop-up do som); com o card à direita, só o de risco
+    LaunchedEffect(deck, card, side) {
         val live = deck.map { it.id to it.time }.toSet()
         if (seen.any { it !in live }) seen = seen.filter { it in live }.toSet()
-        val next = DockLogic.onQueue(card, deck.isEmpty(), fresh.isNotEmpty())
+        val next = DockLogic.onQueue(card, deck.isEmpty(), fresh.isNotEmpty(), side, fresh.any { it.tone == 2 })
         if (next != card) card = next
     }
     // o voo e o pop-up: primeiro ele chega no canto, depois o pop-up abre; para fechar, o contrário
-    LaunchedEffect(card) {
+    LaunchedEffect(card, low) {
         if (card != DockLogic.Card.NONE) {
             if (shown != DockLogic.Card.NONE && shown != card) reveal.animateTo(0f, tween(com.coffeelabs.monitor.ui.kit.AnimSpeed.pop(200)))
-            if (fly.value < 1f) fly.animateTo(1f, tween(com.coffeelabs.monitor.ui.kit.AnimSpeed.pop((DockLogic.GO_MS * (1f - fly.value)).toInt().coerceAtLeast(1)), easing = LinearEasing))
+            // Hélio embaixo: os avisos abrem ao lado dele, então ele fica (ou volta) no lugar
+            if (DockLogic.stays(card, low)) {
+                if (fly.value > 0f) fly.animateTo(0f, tween(com.coffeelabs.monitor.ui.kit.AnimSpeed.pop((DockLogic.BACK_MS * fly.value).toInt().coerceAtLeast(1)), easing = LinearEasing))
+            } else if (fly.value < 1f) fly.animateTo(1f, tween(com.coffeelabs.monitor.ui.kit.AnimSpeed.pop((DockLogic.GO_MS * (1f - fly.value)).toInt().coerceAtLeast(1)), easing = LinearEasing))
             shown = card
             reveal.animateTo(1f, tween(com.coffeelabs.monitor.ui.kit.AnimSpeed.pop(600), easing = Motion.Enter))
         } else {
@@ -229,16 +254,22 @@ internal fun HelioDock(
         }
     }
 
-    LaunchedEffect(shown) { if (shown != DockLogic.Card.NOTES) onCover(0f) }
+    LaunchedEffect(shown, low, side) {
+        if (shown != DockLogic.Card.NOTES || low) onCover(0f)
+        // só o pop-up que abre em cima do Hélio pede espaço à conversa: o som, e os avisos quando não estão no card
+        val lifts = low && (shown == DockLogic.Card.SOUND || (shown == DockLogic.Card.NOTES && !side))
+        if (!lifts) TalkLow.lift = 0f
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { TalkLow.lift = 0f } }
 
     val dancing = DockLogic.dances(playing, Helio.alarm)
     val dance by animateFloatAsState(if (dancing) 1f else 0f, tween(900), label = "danca")
     val inf = rememberInfiniteTransition(label = "helioDock")
     val bob by inf.animateFloat(-1f, 1f, infiniteRepeatable(tween((2600 * Helio.pace).toInt(), easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "flutua")
     val lean by inf.animateFloat(-1f, 1f, infiniteRepeatable(tween((4300 * Helio.pace).toInt(), easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "balanca")
-    val beat by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "batida")
-    val sway by inf.animateFloat(-1f, 1f, infiniteRepeatable(tween(1040, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "gingado")
-    val wave by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1560, easing = LinearEasing)), label = "ondas")
+    val beat by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(DockLogic.BEAT_MS, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "batida")
+    val sway by inf.animateFloat(-1f, 1f, infiniteRepeatable(tween(DockLogic.SWAY_MS, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "gingado")
+    val wave by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(DockLogic.WAVE_MS, easing = LinearEasing)), label = "ondas")
 
     var layerAt by remember { mutableStateOf(Offset.Zero) }
     var spot by remember { mutableStateOf(Offset.Unspecified) }
@@ -252,8 +283,8 @@ internal fun HelioDock(
                 .onGloballyPositioned { spot = it.boundsInRoot().center },
         )
 
-        // pop-up do som: o resto da tela escurece e tocar nela fecha
-        if (shown == DockLogic.Card.SOUND) Box(
+        // pop-up do som no alto: o resto da tela escurece e tocar nela fecha. Embaixo (2.9.0) a conversa fica à vista e sobe.
+        if (shown == DockLogic.Card.SOUND && !low) Box(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = reveal.value.coerceIn(0f, 1f) }
@@ -261,33 +292,50 @@ internal fun HelioDock(
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClickLabel = "Fechar o som") { close() },
         )
 
-        if (shown != DockLogic.Card.NONE) Column(
+        val onToggle = {
+            val go = !playing
+            playing = go
+            press(if (go) MediaKey.PLAY else MediaKey.PAUSE)
+        }
+        if (low && shown == DockLogic.Card.SOUND) LowNotes(home, homeScale, { layerAt }, sideGap, { reveal.value }, maxWidth = DockLogic.SOUND_MAX_W.dp) {
+            // 2.9.0: o som abre logo acima do Hélio, sem ele voar, com a capa da música
+            CoverSoundCard(
+                track, playing, access, volume, helioSlot = false, compact = compact,
+                onPrev = { press(MediaKey.PREV) }, onToggle = onToggle, onNext = { press(MediaKey.NEXT) },
+                onVolume = { setVolume(it) }, onDragging = { dragging = it }, onClose = { close() },
+            )
+        } else if (side && shown == DockLogic.Card.NOTES) SideNotes({ TalkLow.cardAt }, { layerAt }, { reveal.value }) {
+            // 2.9.0: os avisos abrem encostados no card do Hélio, na direita
+            SlimNotesCard(
+                deck, fresh.map { it.id }.toSet(), DockLogic.slimList(compact), helioSlot = false, onNoticeChat, onNoticeDrop, onNoticeClear,
+                onSound = null, onClose = { close() }, atCard = true, locked = locked,
+            )
+        } else if (low && shown == DockLogic.Card.NOTES) LowNotes(home, homeScale, { layerAt }, sideGap, { reveal.value }) {
+            SlimNotesCard(
+                deck, fresh.map { it.id }.toSet(), DockLogic.slimList(compact), helioSlot = false, onNoticeChat, onNoticeDrop, onNoticeClear,
+                onSound = { markSeen(deck); card = DockLogic.Card.SOUND }, onClose = { close() },
+            )
+        } else if (shown != DockLogic.Card.NONE) Column(
             Modifier
                 .helioTopPadding()
                 .padding(12.dp)
                 .fillMaxWidth()
                 // medido antes do efeito de abrir, para valer o tamanho final do cartão
-                .onGloballyPositioned { if (shown == DockLogic.Card.NOTES) onCover(it.boundsInRoot().bottom) }
+                .onGloballyPositioned { if (shown == DockLogic.Card.NOTES && !low) onCover(it.boundsInRoot().bottom) }
                 .bloom { reveal.value },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (shown == DockLogic.Card.SOUND) {
-                SoundCard(
-                    track = track, playing = playing, access = access, volume = volume,
-                    onPrev = { press(MediaKey.PREV) },
-                    onToggle = {
-                        val go = !playing
-                        playing = go
-                        press(if (go) MediaKey.PLAY else MediaKey.PAUSE)
-                    },
-                    onNext = { press(MediaKey.NEXT) },
-                    onVolume = { setVolume(it) },
-                    onDragging = { dragging = it },
+                // o cartão ocupa a largura toda: o canto de cima, à esquerda, é onde o Hélio pousa
+                CoverSoundCard(
+                    track, playing, access, volume, helioSlot = true, compact = compact,
+                    onPrev = { press(MediaKey.PREV) }, onToggle = onToggle, onNext = { press(MediaKey.NEXT) },
+                    onVolume = { setVolume(it) }, onDragging = { dragging = it }, onClose = { close() },
                 )
                 if (listOpen) NotesPanel(deck, locked, fresh.map { it.id }.toSet(), onNoticeChat, onNoticeDrop, onNoticeClear)
                 else ArrowKey(waiting = fresh.isNotEmpty()) { listOpen = true; markSeen(deck) }
-            } else NotesCard(deck, fresh.map { it.id }.toSet(), if (compact) 104 else 320, onNoticeChat, onNoticeDrop, onNoticeClear, onClose = { close() })
+            } else SlimNotesCard(deck, fresh.map { it.id }.toSet(), DockLogic.slimList(compact), helioSlot = true, onNoticeChat, onNoticeDrop, onNoticeClear, onSound = null, onClose = { close() })
         }
 
         // o Hélio (um só), por cima de tudo: no topo, a caminho ou no canto do pop-up
@@ -311,9 +359,12 @@ internal fun HelioDock(
                     scaleX = s * (1f + d * 0.06f * beat)
                     scaleY = s * (1f - d * 0.04f * beat)
                 }
-                .semantics { contentDescription = if (card == DockLogic.Card.NONE) "Hélio. Toque para abrir o som." else "Hélio. Toque para fechar." }
+                .semantics {
+                    contentDescription = if (card != DockLogic.Card.NONE) "Hélio. Toque para fechar."
+                    else if (DockLogic.onTapHelio(card, low, deck.isNotEmpty() && !locked, side) == DockLogic.Card.NOTES) "Hélio. Toque para abrir os avisos." else "Hélio. Toque para abrir o som."
+                }
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
-                    if (card == DockLogic.Card.NONE) card = DockLogic.onTapHelio(card) else close()
+                    if (card == DockLogic.Card.NONE) card = DockLogic.onTapHelio(card, low, deck.isNotEmpty() && !locked, side) else close()
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -357,64 +408,9 @@ private fun Modifier.bloom(progress: () -> Float): Modifier = this
 /** Toque dentro do cartão não vaza para a tela de trás (que fecharia o pop-up). */
 private fun Modifier.holdTaps(): Modifier = pointerInput(Unit) { detectTapGestures { } }
 
-/** Pop-up do som: o Hélio no canto, o que está tocando, o tempo em onda, os botões e o volume em pé. */
-@Composable
-private fun SoundCard(
-    track: NowPlaying.Track?, playing: Boolean, access: Boolean, volume: Int,
-    onPrev: () -> Unit, onToggle: () -> Unit, onNext: () -> Unit, onVolume: (Int) -> Unit, onDragging: (Boolean) -> Unit,
-) {
-    val title = DockLogic.clean(track?.title)
-    val sub = DockLogic.sub(DockLogic.clean(track?.artist, 50), DockLogic.clean(track?.app, 30), playing, access)
-    val duration = track?.durationMs ?: 0L
-    Column(
-        Modifier.fillMaxWidth().depthPanel(cardShape).holdTaps().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            // o lugar do Hélio (ele chega aqui voando)
-            Spacer(Modifier.size(width = 72.dp, height = 56.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (playing) EqBars()
-                    Text(DockLogic.label(playing, track != null).uppercase(), style = T.tiny, color = Depth.muted, maxLines = 1)
-                }
-                Text(DockLogic.title(title, playing), style = T.title, color = Depth.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (sub.isNotEmpty()) Text(sub, style = T.small, color = Depth.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (DockLogic.hasProgress(duration)) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(DockLogic.clock(track?.positionMs ?: 0L), style = T.tiny, color = Depth.muted, maxLines = 1)
-                    WaveBar(DockLogic.progress(track?.positionMs ?: 0L, duration), moving = playing, modifier = Modifier.weight(1f))
-                    Text(DockLogic.clock(duration), style = T.tiny, color = Depth.muted, maxLines = 1)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    SoundKey(Ic.skipPrev, "Música anterior", 52, onClick = onPrev)
-                    SoundKey(if (playing) Ic.pause else Ic.play, if (playing) "Pausar" else "Tocar", 64, strong = true, onClick = onToggle)
-                    SoundKey(Ic.skipNext, "Próxima música", 52, onClick = onNext)
-                }
-            }
-            VolumeBar(volume, onVolume, onDragging)
-        }
-    }
-}
-
-@Composable
-private fun SoundKey(icon: ImageVector, label: String, sizeDp: Int, strong: Boolean = false, onClick: () -> Unit) {
-    val base = Modifier.size(sizeDp.dp)
-    Box(
-        (if (strong) base.clip(CircleShape).background(Brush.verticalGradient(listOf(SoundBlue, SoundBlueDeep))) else base.depthKey(CircleShape))
-            .clickable(onClickLabel = label, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = label, tint = if (strong) Color.White else Depth.text, modifier = Modifier.size(if (strong) 26.dp else 22.dp))
-    }
-}
-
 /** Três barrinhas que sobem e descem: tem som saindo. */
 @Composable
-private fun EqBars() {
+internal fun EqBars() {
     val inf = rememberInfiniteTransition(label = "eq")
     val a by inf.animateFloat(0.25f, 1f, infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "a")
     val b by inf.animateFloat(1f, 0.3f, infiniteRepeatable(tween(410, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b")
@@ -425,82 +421,6 @@ private fun EqBars() {
             val bar = size.height * h.coerceIn(0.2f, 1f)
             drawRoundRect(SoundBlue, topLeft = Offset(i * (w + gap), size.height - bar), size = Size(w, bar), cornerRadius = CornerRadius(w / 2f))
         }
-    }
-}
-
-/**
- * Tempo da música: o que já tocou é uma onda que corre enquanto a música toca (e para na pausa); o que falta é uma
- * linha fina, com um marcador em pé no ponto atual. Só mostra: não arrasta.
- */
-@Composable
-private fun WaveBar(progress: Float, moving: Boolean, modifier: Modifier = Modifier) {
-    val inf = rememberInfiniteTransition(label = "onda")
-    val phase by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(800, easing = LinearEasing)), label = "fase")
-    val amp by animateFloatAsState(if (moving) 1f else 0.35f, tween(400), label = "altura")
-    val at by animateFloatAsState(progress.coerceIn(0f, 1f), tween(500, easing = LinearEasing), label = "tempo")
-    val rest = Depth.rowEdge
-    val mark = Depth.text
-    Canvas(modifier.height(16.dp).semantics { contentDescription = "Andamento da música: ${(progress.coerceIn(0f, 1f) * 100f).roundToInt()}%" }) {
-        val mid = size.height / 2f
-        val x1 = size.width * at
-        val len = 16.dp.toPx()
-        val a = 3.dp.toPx() * amp
-        drawLine(rest, Offset(x1, mid), Offset(size.width, mid), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-        if (x1 > 1f) {
-            val shift = if (moving) phase * len else 0f
-            fun y(x: Float) = mid + a * sin(((x + shift) / len) * 2f * PI.toFloat())
-            val path = Path()
-            path.moveTo(0f, y(0f))
-            val step = 2.dp.toPx()
-            var x = 0f
-            while (x < x1) {
-                x = min(x + step, x1)
-                path.lineTo(x, y(x))
-            }
-            drawPath(path, SoundBlue, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
-        }
-        val w = 4.dp.toPx()
-        drawRoundRect(mark, topLeft = Offset((x1 - w / 2f).coerceIn(0f, (size.width - w).coerceAtLeast(0f)), mid - 7.dp.toPx()), size = Size(w, 14.dp.toPx()), cornerRadius = CornerRadius(w / 2f))
-    }
-}
-
-/** Volume da mídia: uma linha fina em pé. Arraste o dedo (ou toque num ponto); a área de toque é mais larga que a linha. */
-@Composable
-private fun VolumeBar(volume: Int, onChange: (Int) -> Unit, onDragging: (Boolean) -> Unit) {
-    val change by rememberUpdatedState(onChange)
-    val drag by rememberUpdatedState(onDragging)
-    val fill by animateFloatAsState(volume.coerceIn(0, 100) / 100f, tween(120), label = "volume")
-    val rest = Depth.rowEdge
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(
-            Modifier
-                .size(width = 44.dp, height = 116.dp)
-                .semantics {
-                    contentDescription = "Volume da mídia"
-                    progressBarRangeInfo = ProgressBarRangeInfo(volume.toFloat(), 0f..100f, 9)
-                    setProgress { v -> change(v.roundToInt()); true }
-                }
-                .pointerInput(Unit) { detectTapGestures { change(DockLogic.volumeAt(it.y, size.height.toFloat())) } }
-                .pointerInput(Unit) {
-                    detectVerticalDragGestures(
-                        onDragStart = { drag(true) },
-                        onDragEnd = { drag(false) },
-                        onDragCancel = { drag(false) },
-                    ) { c, _ ->
-                        c.consume()
-                        change(DockLogic.volumeAt(c.position.y, size.height.toFloat()))
-                    }
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(Modifier.size(width = 10.dp, height = 116.dp)) {
-                val r = CornerRadius(size.width / 2f)
-                drawRoundRect(rest, cornerRadius = r)
-                val h = size.height * fill
-                if (h > 0.5f) drawRoundRect(SoundBlue, topLeft = Offset(0f, size.height - h), size = Size(size.width, h), cornerRadius = r)
-            }
-        }
-        Text("$volume%", style = T.small.copy(fontWeight = T.bodyStrong.fontWeight), color = Depth.text, maxLines = 1)
     }
 }
 
@@ -535,48 +455,6 @@ private fun NotesPanel(deck: List<HelioNotice>, locked: Boolean, fresh: Set<Long
             deck.isEmpty() -> Text("Nenhuma notificação por aqui.", style = T.body, color = Depth.muted)
             else -> NotesList(deck, fresh, 360, onChat, onDrop, onClear)
         }
-    }
-}
-
-/**
- * Aviso no meio da conversa: as notificações com o Hélio no canto e o botão de fechar. Fechar não apaga: os avisos
- * continuam na seta do pop-up do som até você apagar. A borda segue o aviso novo mais sério (vermelho no perigo,
- * âmbar no cuidado).
- */
-@Composable
-private fun NotesCard(deck: List<HelioNotice>, fresh: Set<Long>, maxHeightDp: Int, onChat: (Long) -> Unit, onDrop: (Long) -> Unit, onClear: () -> Unit, onClose: () -> Unit) {
-    val p = LocalPalette.current
-    val newOnes = deck.filter { it.id in fresh }
-    val tones = (newOnes.ifEmpty { deck }).map { it.tone }
-    val edge = when {
-        2 in tones -> Depth.danger
-        1 in tones -> p.warn
-        else -> Depth.panelEdge
-    }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .depthPanel(cardShape)
-            .border(1.dp, edge, cardShape)
-            .holdTaps()
-            .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Spacer(Modifier.size(width = 72.dp, height = 56.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("HÉLIO AVISA", style = T.tiny, color = Depth.muted, maxLines = 1)
-                Text(DockLogic.headline(newOnes.size, deck.size), style = T.title, color = Depth.text, maxLines = 1)
-            }
-            Box(
-                Modifier.size(44.dp).depthKey(CircleShape).clickable(onClickLabel = "Fechar as notificações", role = Role.Button, onClick = onClose),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Ic.close, contentDescription = "Fechar as notificações", tint = Depth.text, modifier = Modifier.size(18.dp))
-            }
-        }
-        NotesList(deck, fresh, maxHeightDp, onChat, onDrop, onClear)
     }
 }
 

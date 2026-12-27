@@ -111,4 +111,143 @@ class DockLogicTest {
         assertEquals("Apagar todas as notificações", DockLogic.clearLabel(false, 4))
         assertEquals("Toque de novo para apagar as 4", DockLogic.clearLabel(true, 4))
     }
+
+    // ---------- 2.8.0: Hélio embaixo ----------
+    @Test fun helioEmbaixoToqueAbreOsAvisosSeHouver() {
+        assertEquals(DockLogic.Card.NOTES, DockLogic.onTapHelio(DockLogic.Card.NONE, low = true, hasNotes = true))
+        assertEquals(DockLogic.Card.SOUND, DockLogic.onTapHelio(DockLogic.Card.NONE, low = true, hasNotes = false))
+        // no alto, o toque continua abrindo o som
+        assertEquals(DockLogic.Card.SOUND, DockLogic.onTapHelio(DockLogic.Card.NONE, low = false, hasNotes = true))
+        assertEquals(DockLogic.Card.SOUND, DockLogic.onTapHelio(DockLogic.Card.NONE))
+        // com um pop-up aberto, o toque fecha
+        assertEquals(DockLogic.Card.NONE, DockLogic.onTapHelio(DockLogic.Card.NOTES, low = true, hasNotes = true))
+        assertEquals(DockLogic.Card.NONE, DockLogic.onTapHelio(DockLogic.Card.SOUND, low = true, hasNotes = true))
+    }
+
+    @Test fun helioEmbaixoNaoVoa() {
+        // 2.9.0: embaixo, o som também abre perto dele; no alto, ele voa como sempre
+        assertTrue(DockLogic.stays(DockLogic.Card.NOTES, low = true))
+        assertTrue(DockLogic.stays(DockLogic.Card.SOUND, low = true))
+        assertFalse(DockLogic.stays(DockLogic.Card.NOTES, low = false))
+        assertFalse(DockLogic.stays(DockLogic.Card.SOUND, low = false))
+        assertFalse(DockLogic.stays(DockLogic.Card.NONE, low = true))
+    }
+
+    @Test fun comOCardNaDireitaOToqueNoHelioAbreOSom() {
+        assertEquals(DockLogic.Card.SOUND, DockLogic.onTapHelio(DockLogic.Card.NONE, low = true, hasNotes = true, side = true))
+        assertEquals(DockLogic.Card.SOUND, DockLogic.onTapHelio(DockLogic.Card.NONE, low = true, hasNotes = false, side = true))
+        // sem a fila de cartões, vale a regra da 2.8.0
+        assertEquals(DockLogic.Card.NOTES, DockLogic.onTapHelio(DockLogic.Card.NONE, low = true, hasNotes = true, side = false))
+        // com um pop-up aberto, o toque fecha
+        assertEquals(DockLogic.Card.NONE, DockLogic.onTapHelio(DockLogic.Card.SOUND, low = true, hasNotes = true, side = true))
+        assertEquals(DockLogic.Card.NONE, DockLogic.onTapHelio(DockLogic.Card.NOTES, low = true, hasNotes = true, side = true))
+    }
+
+    @Test fun toqueNoCardAbreEFechaOsAvisos() {
+        assertEquals(DockLogic.Card.NOTES, DockLogic.onTapCard(DockLogic.Card.NONE))
+        assertEquals(DockLogic.Card.NONE, DockLogic.onTapCard(DockLogic.Card.NOTES))
+        // com o som aberto, troca para os avisos
+        assertEquals(DockLogic.Card.NOTES, DockLogic.onTapCard(DockLogic.Card.SOUND))
+    }
+
+    @Test fun comOCardSoAvisoDeRiscoAbreSozinho() {
+        val none = DockLogic.Card.NONE
+        // aviso novo comum: só acende o card
+        assertEquals(none, DockLogic.onQueue(none, empty = false, fresh = true, side = true, risk = false))
+        // aviso de risco: abre
+        assertEquals(DockLogic.Card.NOTES, DockLogic.onQueue(none, empty = false, fresh = true, side = true, risk = true))
+        // não passa por cima do som
+        assertEquals(DockLogic.Card.SOUND, DockLogic.onQueue(DockLogic.Card.SOUND, empty = false, fresh = true, side = true, risk = true))
+        // aberto pelo card, fica mesmo vazio (ele diz que não há avisos)
+        assertEquals(DockLogic.Card.NOTES, DockLogic.onQueue(DockLogic.Card.NOTES, empty = true, fresh = false, side = true, risk = false))
+        // sem o card, tudo como antes: todo aviso novo abre, e vazio fecha
+        assertEquals(DockLogic.Card.NOTES, DockLogic.onQueue(none, empty = false, fresh = true, side = false, risk = false))
+        assertEquals(none, DockLogic.onQueue(DockLogic.Card.NOTES, empty = true, fresh = false, side = false, risk = false))
+    }
+
+    @Test fun oQueOCardDoHelioDiz() {
+        assertEquals("1 novo", DockLogic.cardNotes(1, 3, locked = false))
+        assertEquals("2 novos", DockLogic.cardNotes(2, 3, locked = false))
+        assertEquals("3 avisos", DockLogic.cardNotes(0, 3, locked = false))
+        assertEquals("1 aviso", DockLogic.cardNotes(0, 1, locked = false))
+        assertEquals("sem avisos", DockLogic.cardNotes(0, 0, locked = false))
+        assertEquals("trancado", DockLogic.cardNotes(2, 3, locked = true))
+        assertEquals("+2", DockLogic.cardNotesShort(2, 3, locked = false))
+        assertEquals("9+", DockLogic.cardNotesShort(12, 30, locked = false))
+        assertEquals("3", DockLogic.cardNotesShort(0, 3, locked = false))
+        assertEquals("0", DockLogic.cardNotesShort(0, 0, locked = false))
+        assertEquals("—", DockLogic.cardNotesShort(1, 1, locked = true))
+    }
+
+    @Test fun estadoDoHelioEmDuasLinhasCurtas() {
+        assertEquals("atento" to "bateria 15%", DockLogic.cardState("atento: bateria em 15%"))
+        assertEquals("atento" to "conferindo algo", DockLogic.cardState("atento: conferindo algo"))
+        assertEquals("atenção" to "em risco", DockLogic.cardState("atenção: em risco"))
+        assertEquals("vigiando" to "ao vivo", DockLogic.cardState("monitorando ao vivo"))
+        assertEquals("vigiando" to "madrugada", DockLogic.cardState("vigiando a madrugada"))
+        assertEquals("pensando…" to "", DockLogic.cardState("monitorando ao vivo", thinking = true))
+        assertEquals("baixando" to "40%", DockLogic.cardState("monitorando ao vivo", thinking = true, download = "modelo · 40%"))
+        // o card é estreito: o estado cabe em 9 letras
+        listOf("atento: x", "atenção: em risco", "monitorando ao vivo", "vigiando a madrugada").forEach { assertTrue(DockLogic.cardState(it).first.length <= 9) }
+    }
+
+    @Test fun dancaMaisRapida() {
+        // 2.9.0: uma vez e meia mais rápida que a da 2.8.0 (520, 1040 e 1560 ms)
+        assertEquals(350, DockLogic.BEAT_MS)
+        assertEquals(DockLogic.BEAT_MS * 2, DockLogic.SWAY_MS)
+        assertEquals(DockLogic.BEAT_MS * 3, DockLogic.WAVE_MS)
+        assertTrue(520f / DockLogic.BEAT_MS in 1.4f..1.6f)
+        // os átomos também giram mais rápido que antes (0.5), mas ainda mais devagar que no alerta (0.25)
+        assertTrue(DockLogic.DANCE_TEMPO < 0.5f && DockLogic.DANCE_TEMPO > 0.25f)
+    }
+
+    @Test fun volumeDeitado() {
+        assertEquals(0, DockLogic.volumeAtX(0f, 200f))
+        assertEquals(50, DockLogic.volumeAtX(100f, 200f))
+        assertEquals(100, DockLogic.volumeAtX(200f, 200f))
+        // dedo fora da barra não passa de 0 nem de 100; barra sem medida não quebra
+        assertEquals(0, DockLogic.volumeAtX(-30f, 200f))
+        assertEquals(100, DockLogic.volumeAtX(900f, 200f))
+        assertEquals(0, DockLogic.volumeAtX(10f, 0f))
+    }
+
+    @Test fun popUpDoSomComCapa() {
+        // 2.9.1: menor (era 430 de largura por 280 ou 332 de altura)
+        assertEquals(340, DockLogic.SOUND_MAX_W)
+        assertEquals(196, DockLogic.soundHeight(narrow = false, compact = false))
+        assertEquals(236, DockLogic.soundHeight(narrow = true, compact = false))
+        assertEquals(156, DockLogic.soundHeight(narrow = true, compact = true))
+        assertEquals(204, DockLogic.soundHeight(narrow = false, compact = false, access = false))
+        // na largura máxima cabem as teclas e o volume numa linha só
+        assertTrue(DockLogic.SOUND_MAX_W >= DockLogic.SOUND_NARROW)
+        assertTrue(DockLogic.SOUND_MAX_W * DockLogic.soundHeight(false, false) < 430 * 280 * 0.6)
+        assertEquals(1, DockLogic.soundRows(narrow = false, compact = false))
+        assertEquals(1, DockLogic.soundRows(narrow = false, compact = true))
+        assertEquals(2, DockLogic.soundRows(narrow = true, compact = false))
+        assertEquals(0, DockLogic.soundRows(narrow = true, compact = true))
+        assertEquals("Artista · Tocador", DockLogic.coverSub("Artista", "Tocador", playing = true, access = true))
+        assertTrue(DockLogic.coverSub("", "", playing = true, access = false).contains("ligue o acesso a notificações"))
+        assertTrue(DockLogic.coverSub("", "", playing = false, access = false).contains("capa"))
+        assertEquals("", DockLogic.coverSub("", "", playing = true, access = true))
+        assertEquals("O tocar chama o último app de música", DockLogic.coverSub("", "", playing = false, access = true))
+    }
+
+    @Test fun tituloCurtoDoCartaoDeAvisos() {
+        assertEquals("1 nova", DockLogic.slimHead(1, 4))
+        assertEquals("3 novas", DockLogic.slimHead(3, 3))
+        assertEquals("2 notificações", DockLogic.slimHead(0, 2))
+        assertEquals("1 notificação", DockLogic.slimHead(0, 1))
+    }
+
+    @Test fun avisoNumaLinhaSo() {
+        assertEquals("Wi-Fi conferido. Tudo certo.", DockLogic.oneLine("Wi-Fi conferido.\n  Tudo certo.\n"))
+        assertEquals("", DockLogic.oneLine("  \n "))
+    }
+
+    @Test fun cartaoPequenoMostraTresLinhasEMeia() {
+        // cada linha tem 48 dp mais o risco: a quarta aparece pela metade, para mostrar que a lista rola
+        assertTrue(DockLogic.slimList(typing = false) in (3 * 49 + 12)..(4 * 49 - 12))
+        assertEquals(104, DockLogic.slimList(typing = true))
+        assertTrue(DockLogic.slimList(false) + DockLogic.OPEN_ROOM <= 320)
+    }
 }

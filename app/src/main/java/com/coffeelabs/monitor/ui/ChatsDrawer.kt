@@ -315,7 +315,7 @@ internal fun ChatsPanel(
     val walletHides by com.coffeelabs.monitor.assistant.WalletBus.hideValues.collectAsState()
     Column(
         modifier
-            .background(if (sheet || side) SideBg else Color.Black)
+            .background(if (sheet || side) ColorLook.barBg else Color.Black)
             .then(if (sheet) Modifier else Modifier.helioTopPadding())
             .then(if (side) Modifier.padding(bottom = foot) else Modifier),
     ) {
@@ -554,9 +554,10 @@ private fun LaneTitle(text: String, style: TextStyle, modifier: Modifier = Modif
 @Composable
 private fun ChatRow(item: ChatsLogic.Item, onClick: () -> Unit, modifier: Modifier = Modifier, helio: Boolean = false, line: String? = null) {
     val art = ChatsLogic.art(item)
-    val mono = MinimalLook.has(MinimalLogic.Part.CLEAN_ORBITS) && !item.open && !helio
-    val c1 = if (mono) Color(0xFF26304E) else Color(art.c1)
-    val c2 = if (mono) Color(0xFF4A5680) else Color(art.c2)
+    // 2.9.0: todos os chats numa cor só; o aberto na cor oposta (as duas seguem a cor da barra de chats)
+    val c2 = if (item.open) ColorLook.pickBg else ColorLook.iconBg
+    val c1 = c2
+    val ink = Color(if (item.open) ColorLogic.PICK_INK else ColorLogic.ICON_INK)
     Row(
         modifier
             .fillMaxWidth()
@@ -573,8 +574,8 @@ private fun ChatRow(item: ChatsLogic.Item, onClick: () -> Unit, modifier: Modifi
             else Modifier.size(if (helio) 40.dp else 36.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c2, c1))),
             contentAlignment = Alignment.Center,
         ) {
-            if (art.icon != null) Icon(iconOf(art.icon), null, tint = if (Look2.on && !mono) TileInk else Color.White, modifier = Modifier.size(if (Look2.on) 21.dp else if (helio) 19.dp else 17.dp))
-            else Text(art.initial, style = TextStyle(fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (Look2.on && !mono) TileInk else Color.White))
+            if (art.icon != null) Icon(iconOf(art.icon), null, tint = ink, modifier = Modifier.size(if (Look2.on) 21.dp else if (helio) 19.dp else 17.dp))
+            else Text(art.initial, style = TextStyle(fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

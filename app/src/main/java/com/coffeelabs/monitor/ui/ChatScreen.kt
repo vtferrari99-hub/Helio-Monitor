@@ -258,6 +258,8 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
     // 1.44.0: os chats individuais (os que você criou) usam o mesmo layout de conversa do chat inicial
     val talk = (TalkLayout.talkRoom(roomId, roomsUi.general) || (inHomeRoom && !inRoom)) &&
         notifs == null && vault == null && apis == null && bgTab == null
+    // 2.8.0: Hélio embaixo, perto da barra de escrever, com as falas saindo dele (tela grande; com o celular fechado, só se ligado nas Configurações)
+    val low = TalkLayout.low(talk, LocalSide.current, ColorLook.lowClosed)
     // 1.44.0: ao abrir o Hélio, o Hélio sopra o seu costume desta parte do dia (no máximo uma vez por parte do dia)
     LaunchedEffect(Unit) { vm.guiaHint() }
     // você está no fim da conversa? (subiu para ler o começo = false: fala nova não puxa a tela, vira contagem no botão)
@@ -321,8 +323,8 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
     }
 
     // as notificações abriram por cima do topo: quem estava no fim da conversa continua no fim
-    LaunchedEffect(coverWanted > 0.dp) {
-        if (coverWanted > 0.dp && pinned && messages.isNotEmpty()) {
+    LaunchedEffect(coverWanted > 0.dp, TalkLow.lift > 0f) {
+        if ((coverWanted > 0.dp || TalkLow.lift > 0f) && pinned && messages.isNotEmpty()) {
             kotlinx.coroutines.delay(450)
             list.animateScrollToItem((messages.size - 1 + (if (thinking) 1 else 0)).coerceAtLeast(0))
         }
@@ -349,6 +351,9 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
             onConnectDrive = { vm.closeSettings(); onAction(ChatAction("Conectar Drive", ChatAction.Kind.DRIVE_CONNECT)) },
             pace = pace,
             onPace = { open, close -> vm.settingsKeyboard(open, close) },
+            // 2.10.0: Fundos mora nas Configurações (a ordem, a sua foto e a velocidade da troca)
+            onTheme = { vm.toggleTheme() },
+            onPhotoLook = { vm.showLook(com.coffeelabs.monitor.ui.theme.ThemeLook.PHOTO) },
         )
     }
     if (showMemory) RoomMemoryDialog(
@@ -578,6 +583,7 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
                 title = roomsUi.name,
                 current = com.coffeelabs.monitor.ui.theme.ThemeNow.look(dark),
                 onTheme = { vm.toggleTheme() },
+                onPhotoLook = { vm.showLook(com.coffeelabs.monitor.ui.theme.ThemeLook.PHOTO) },
             ) else if (inRoom) RoomPanel(
                 vm, roomId.orEmpty(), roomsUi, appVisible, slot,
                 onDraft = { draft = it; seeded = it; runCatching { barFocus.requestFocus() } },
@@ -603,7 +609,7 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
                 onTheme = { vm.toggleTheme() },
                 onApis = { vm.openApis() },
                 onConnectDrive = { onAction(com.coffeelabs.monitor.assistant.ChatAction("Conectar Drive", com.coffeelabs.monitor.assistant.ChatAction.Kind.DRIVE_CONNECT)) },
-            ) else if (talk) TalkHeader(
+            ) else if (low) LowTop(onClose) else if (talk) TalkHeader(
                 onBack = onClose,
                 onOrb = { orbAt = it },
                 // 1.42.0: Hélio grande no alto; encolhe só com o teclado aberto, para sobrar espaço para as falas
@@ -741,20 +747,25 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
             }
 
             // 2.6.0: na tela grande, o vazio do chat inicial vira o quadro "Agora"; na conversa, ele é uma faixa fina
-            val now = talk && roomsUi.general && LocalSide.current
+            // 2.8.0: os cartões ficam em fila na direita da conversa, e os pedidos prontos numa linha acima da barra de escrever
+            val now = low && roomsUi.general && LocalSide.current
             val board = now && messages.size <= 1 && !thinking
-            if (now && !board && !typing) NowStrip(vm)
+            val slim = TalkLayout.slimCards(typing, !SideLook.rail, messages.size > 1)
+            // 2.8.0: a cor de cada balão do Hélio (no Multicor, cada fala dele pega a próxima cor)
+            val tints = androidx.compose.runtime.remember(messages) { ColorLogic.order(messages.map { it.id to it.fromUser }) }
             // com uma aba aberta (Notificações, Arquivos) a conversa sai da frente: a aba fica com a tela toda
             // 1.35.0: no chat inicial a conversa está sempre na tela (mesmo só com a saudação) e rola sozinha
             if (nf == null && vt == null && ap == null && bgu == null && !inCampo && !inWallet && !inUsb && !inFundos && !inList && (!idle || talk)) Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { listTop = it.positionInRoot().y }) {
             LazyColumn(
                 state = list,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = if (talk) 14.dp else 16.dp, end = if (talk) 14.dp else 16.dp, top = (if (talk) 14.dp else 8.dp) + coverPad, bottom = if (talk) 16.dp else 12.dp),
-                verticalArrangement = Arrangement.spacedBy(if (talk) 10.dp else 12.dp),
+                contentPadding = PaddingValues(start = if (talk) 14.dp else 16.dp, end = if (now) TalkLayout.lowEnd(true, slim, !SideLook.rail).dp else if (talk) 14.dp else 16.dp, top = (if (talk) 14.dp else 8.dp) + coverPad, bottom = if (low) 8.dp else if (talk) 16.dp else 12.dp),
+                // Hélio embaixo: a conversa cresce de baixo para cima, com a fala mais nova colada nele
+                verticalArrangement = if (low) Arrangement.spacedBy(10.dp, Alignment.Bottom) else Arrangement.spacedBy(if (talk) 10.dp else 12.dp),
             ) {
                 items(messages, key = { it.id }) { m ->
-                    Bubble(m, Modifier.rise(0).animateItem(), onAction, talk)
+                    Bubble(m, Modifier.rise(0).animateItem(), onAction, talk, ColorLook.tint(tints[m.id]))
+                    if (talk && !m.fromUser) BalloonPop(m.id) { vm.openSettings() }
                     // embaixo da última resposta: 👍 (acertou: vira exemplo para o treino) e "não era isso" (o Hélio pergunta o que você queria)
                     // 1.41.0: em pílulas com fundo, para ler em cima de qualquer cenário (chão escuro do dia, nuvens do espaço)
                     if (m.id == liked) Text("👍 anotado", style = T.small, color = p.muted, modifier = Modifier.padding(start = 6.dp, top = 4.dp).floating(p).padding(horizontal = 12.dp, vertical = 8.dp))
@@ -783,8 +794,8 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
                 if (thinking) {
                     item(key = "typing") { Typing(Modifier.animateItem(), talk) }
                 }
-                if (board) item(key = "agora") { NowBoard(vm) }
             }
+            if (now) NowColumn(vm, slim, TalkLayout.cardsWidth(slim, !SideLook.rail).dp, Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = TalkLayout.CARDS_EDGE.dp))
             // subiu para ler o começo: botão que volta para o fim (e conta as falas novas que ficaram embaixo)
             if (talk && !pinned && !board) Row(
                 Modifier
@@ -803,6 +814,7 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
                 Text(TalkScroll.label(unseen), style = T.small.copy(fontWeight = T.bodyStrong.fontWeight), color = com.coffeelabs.monitor.ui.kit.Depth.strongText)
             }
             }
+            if (low) LowHelioRow(if (roomsUi.general) "Hélio" else roomsUi.name, thinking, download?.let { "${it.label} · ${it.percent}%" }, typing, onOrb = { orbAt = it }, onScale = { talkScale.floatValue = it }, side = now, asks = if (board && !typing) ({ q: String -> vm.ask(q) }) else null)
 
             // 1.0.0: aba com visualização (Notificações, Gavetas, APIs, Segundo plano) ganha uma faixa de chat fixa embaixo:
             // o Hélio pequeno com a última fala dele e a seta que volta para a conversa inteira. O Campo não tem chat.
@@ -989,6 +1001,9 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
             onNoticesSeen = { vm.noticesSeen(it) },
             compact = WindowInsets.ime.getBottom(LocalDensity.current) > 0,
             onCover = { coverBottom = it },
+            low = low,
+            side = low && roomsUi.general && LocalSide.current,
+            sideGap = (if (low && roomsUi.general && LocalSide.current) TalkLayout.lowEnd(true, TalkLayout.slimCards(typingNow, !SideLook.rail, messages.size > 1), !SideLook.rail) else 16f).dp,
         )
         // Firewall: tocou numa plaquinha → cartão com "Liberar" (por cima de tudo, no meio da tela)
         fwPicked?.let { app ->
@@ -1005,7 +1020,7 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Bubble(m: ChatMessage, modifier: Modifier, onAction: (ChatAction) -> Unit, talk: Boolean = false) {
+private fun Bubble(m: ChatMessage, modifier: Modifier, onAction: (ChatAction) -> Unit, talk: Boolean = false, tint: Color = TalkBlue) {
     val p = LocalPalette.current
     val plain = talk && MinimalLook.has(MinimalLogic.Part.PLAIN_TEXT)
     val plainInk = if (p.darkness < 0.5f) p.text else Color.White
@@ -1055,7 +1070,10 @@ private fun Bubble(m: ChatMessage, modifier: Modifier, onAction: (ChatAction) ->
                 .widthIn(max = 320.dp)
                 .then(
                     if (bare) Modifier
-                    else if (blue) Modifier.shadow(10.dp, zShape, ambientColor = Color.Black, spotColor = Color.Black).clip(zShape).background(TalkBlue).border(1.dp, if (p.darkness < 0.5f) Color.White.copy(alpha = 0.45f) else TalkBlueEdge, zShape)
+                    else if (blue) Modifier.shadow(10.dp, zShape, ambientColor = Color.Black, spotColor = Color.Black).clip(zShape).background(tint)
+                        .border(1.dp, if (p.darkness < 0.5f) Color.White.copy(alpha = 0.45f) else if (tint == TalkBlue) TalkBlueEdge else Color.White.copy(alpha = 0.24f), zShape)
+                        // 2.8.0: tocar no balão abre as cores dele ali mesmo
+                        .clickable(onClickLabel = "Mudar a cor dos balões") { ColorLook.pop = if (ColorLook.pop == m.id) null else m.id }
                     else Modifier.helioGlass(zShape, p.darkness),
                 )
                 .padding(14.dp),

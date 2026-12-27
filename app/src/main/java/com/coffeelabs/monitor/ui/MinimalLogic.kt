@@ -14,7 +14,6 @@ object MinimalLogic {
         PLAIN_TEXT("min_baloes", "Mensagens sem balão", "Na conversa do Hélio, as respostas aparecem como texto direto no fundo e as suas ficam só com um contorno fino."),
         NO_FLOOR("min_chao", "Noite sem chão quadriculado", "À noite, só céu, Lua e estrelas: o chão em grade some."),
         NO_EDGES("min_bordas", "Sem bordas escuras", "Tira o escurecido das bordas da tela e o halo atrás da esfera do Hélio."),
-        CLEAN_ORBITS("min_orbitas", "Lista de chats limpa", "Na lista de chats: ícones numa cor só (o Hélio e o chat aberto mantêm a cor deles)."),
         CALM("min_calmo", "Modo calmo", "Menos movimento: a Lua, as estrelas e o reflexo no chão param de piscar."),
     }
 

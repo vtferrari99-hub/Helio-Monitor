@@ -174,6 +174,7 @@ private fun tintOf(l: ThemeLook): Color = when (l) {
     ThemeLook.SPACE -> Color(0xFF16205A)
     ThemeLook.RAIN -> Color(0xFF26344F)
     ThemeLook.HOLE -> Color(0xFF2A1408)
+    ThemeLook.PHOTO -> Color(0xFF2B3046)
 }
 
 private fun crestOf(l: ThemeLook): Color = when (l) {
@@ -183,4 +184,5 @@ private fun crestOf(l: ThemeLook): Color = when (l) {
     ThemeLook.SPACE -> Color(0xFFDCE4FF)
     ThemeLook.RAIN -> Color(0xFFC8D8F0)
     ThemeLook.HOLE -> Color(0xFFFFC98A)
+    ThemeLook.PHOTO -> Color(0xFFE6E9F2)
 }

@@ -31,6 +31,7 @@ object Ic {
         return b.build()
     }
 
+    val palette by lazy { icon("palette", "M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.2-1-1.6-1-2.6 0-1 .8-1.9 2-1.9h2.2A3.8 3.8 0 0 0 21 10.7C21 6.4 17 3 12 3z", "M7.5 11.5h.01", "M10 7.5h.01", "M14.5 7.5h.01") }
     val plus by lazy { icon("plus", "M12 5v14", "M5 12h14") }
     val signal by lazy { icon("signal", "M5 20v-4", "M10 20v-8", "M15 20V8", "M20 20V4") }
     val pulse by lazy { icon("pulse", "M3 12h4l3-8 4 16 3-8h4") }
@@ -105,6 +106,7 @@ object Ic {
     val bot by lazy { icon("bot", "M6 9h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M12 5v4", "M12 3h.01", "M9 14h.01M15 14h.01") }
     // som no Hélio (1.43.0): tocar, pausar, anterior e próxima
     val play by lazy { icon("play", "M8 5l11 7-11 7z") }
+    val speaker by lazy { icon("speaker", "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z", "M15.5 9a4 4 0 0 1 0 6", "M18 6.5a7.5 7.5 0 0 1 0 11") }
     val pause by lazy { icon("pause", "M8 5v14M16 5v14") }
     val skipPrev by lazy { icon("skipPrev", "M7 5v14", "M19 6l-9 6 9 6z") }
     val skipNext by lazy { icon("skipNext", "M17 5v14", "M5 6l9 6-9 6z") }

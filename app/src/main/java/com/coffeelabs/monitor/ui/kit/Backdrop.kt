@@ -16,7 +16,9 @@ enum class Backdrop(val id: String, val label: String, val note: String) {
     /** 1.80.0: noite chuvosa com trovões. */
     RAIN("chuva", "Noite chuvosa", "Céu estrelado entre nuvens, chuva em camadas, relâmpagos e trovões."),
     /** 1.87.0: buraco negro em 3D (a luz se curva em volta dele). */
-    HOLE("buraco", "Buraco negro", "Um buraco negro no meio da tela, absorvendo matéria, com a luz se curvando em volta.");
+    HOLE("buraco", "Buraco negro", "Um buraco negro no meio da tela, absorvendo matéria, com a luz se curvando em volta."),
+    /** 2.10.0: uma imagem do aparelho (Configurações → Fundos). */
+    PHOTO("foto", "Sua foto", "Uma imagem do seu aparelho.");
 
     companion object {
         /** O fundo guardado no celular. Sem nada guardado (ou valor estranho), vale o espaço. */
@@ -39,6 +41,8 @@ object SceneStyle {
     var rain by mutableStateOf(false)
     /** 1.87.0: buraco negro. */
     var hole by mutableStateOf(false)
+    /** 2.10.0: a sua foto. */
+    var photo by mutableStateOf(false)
 }
 
 /** 1.87.0: como o buraco negro aparece (escolhido nas Configurações, guardado em "ui"). */

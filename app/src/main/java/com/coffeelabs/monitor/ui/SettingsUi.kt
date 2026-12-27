@@ -37,89 +37,59 @@ import com.coffeelabs.monitor.ui.kit.Depth
 import com.coffeelabs.monitor.ui.theme.T
 
 /**
- * Configurações do Hélio (1.37.0), no mesmo visual dos outros pop-ups. Duas partes:
- * - como o Hélio te chama (salvar ou tirar o nome);
+ * As telas de edição das Configurações que mexem com o que o Hélio guarda sobre você (1.37.0; 2.10.0: cada função na
+ * sua tela, abertas pela lista de [SettingsDialog]):
+ * - seu nome: como o Hélio te chama (salvar ou tirar);
  * - conta do Drive: se está conectado, a última cópia e, ao tocar em "Verificar conta", o e-mail da conta ativa
- *   (perguntado ao Google na hora, pelo conector do Drive) e se é a mesma do dono do Hélio.
- * O e-mail aparece escondido ("vi***@gmail.com") até você tocar em Mostrar.
- * 1.47.0: Teclado: a velocidade de abrir e de fechar, com um teste ali mesmo.
- * 1.102.0: ANIMAÇÕES: a velocidade da abertura, dos pop-ups, das telas e da esfera ([AnimSpeedSettings]).
- * 1.52.0: o fundo (Original ou Espaço) saiu daqui: o espaço virou um passo do botão de visual, na seção de comandos.
+ *   (perguntado ao Google na hora, pelo conector do Drive) e se é a mesma do dono do Hélio. O e-mail aparece escondido
+ *   ("vi***@gmail.com") até você tocar em Mostrar;
+ * - teclado (1.47.0): a velocidade de abrir e de fechar, com um teste ali mesmo.
  */
 @Composable
-fun SettingsDialog(
-    ui: SettingsState,
-    onClose: () -> Unit,
-    onSaveName: (String) -> Unit,
-    onCheckDrive: () -> Unit,
-    onConnectDrive: () -> Unit,
-    pace: KeyboardPace.Pace = KeyboardPace.Pace(),
-    onPace: (Int, Int) -> Unit = { _, _ -> },
-) {
+internal fun NameSettings(ui: SettingsState, onSaveName: (String) -> Unit) {
     var name by rememberSaveable(ui.name) { mutableStateOf(ui.name.orEmpty()) }
+    Field("Nome", name, { name = it })
+    val problem = SettingsLogic.nameProblem(name)
+    Text(
+        problem ?: if (ui.name == null) "Sem nome guardado: ele cumprimenta sem nome." else "Hoje ele te chama de ${ui.name}. Fica só neste celular.",
+        style = T.small, color = if (problem != null) Depth.danger else Depth.muted,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (ui.name != null) PanelButton("Tirar o nome", Modifier.weight(1f)) { name = ""; onSaveName("") }
+        val can = SettingsLogic.canSaveName(name, ui.name)
+        PanelButton("Salvar", Modifier.weight(1f), strong = can) { if (can) onSaveName(name) }
+    }
+}
+
+@Composable
+internal fun DriveSettings(ui: SettingsState, onCheckDrive: () -> Unit, onConnectDrive: () -> Unit) {
     var show by remember { mutableStateOf(false) }
     val fmt = remember { java.text.SimpleDateFormat("dd/MM 'às' HH:mm", java.util.Locale("pt", "BR")) }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Panel {
-            Text("Configurações", style = T.title, color = Depth.text)
-            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                // ---------- nome ----------
-                Text("COMO O HÉLIO TE CHAMA", style = T.label, color = Depth.muted)
-                Field("Nome", name, { name = it })
-                val problem = SettingsLogic.nameProblem(name)
-                Text(
-                    problem ?: if (ui.name == null) "Sem nome guardado: ele cumprimenta sem nome." else "Hoje ele te chama de ${ui.name}. Fica só neste celular.",
-                    style = T.small, color = if (problem != null) Depth.danger else Depth.muted,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (ui.name != null) PanelButton("Tirar o nome", Modifier.weight(1f)) { name = ""; onSaveName("") }
-                    val can = SettingsLogic.canSaveName(name, ui.name)
-                    PanelButton("Salvar", Modifier.weight(1f), strong = can) { if (can) onSaveName(name) }
+    Text(if (ui.driveOn) "Drive conectado. ✓" else "Drive não conectado.", style = T.bodyStrong, color = Depth.text)
+    if (ui.driveOn && ui.driveLast > 0) Text("Última cópia: ${fmt.format(java.util.Date(ui.driveLast))}.", style = T.small, color = Depth.muted)
+    ui.owner?.let { Text("Dono do Hélio: ${SettingsLogic.mask(it)}", style = T.small, color = Depth.muted) }
+    when {
+        ui.checking -> Text("Perguntando ao Google qual é a conta…", style = T.small, color = Depth.muted)
+        ui.driveError != null -> Text("Não consegui verificar: ${ui.driveError}.", style = T.small, color = Depth.danger)
+        ui.driveEmail != null -> {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Conta ativa", style = T.small, color = Depth.muted)
+                    Text(if (show) ui.driveEmail else SettingsLogic.mask(ui.driveEmail), style = T.bodyStrong, color = Depth.text)
                 }
-
-                // ---------- fundo (1.87.0): velocidade da troca e o buraco negro ----------
-                Look2Settings()
-                BackdropSettings()
-                MinimalSettings()
-
-                // ---------- animações (1.102.0) ----------
-                AnimSpeedSettings()
-
-                // ---------- teclado (1.47.0) ----------
-                Text("TECLADO", style = T.label, color = Depth.muted)
-                KeyboardPaceEditor(pace, onPace)
-
-                // ---------- Drive ----------
-                Text("CONTA DO DRIVE", style = T.label, color = Depth.muted)
-                Text(if (ui.driveOn) "Drive conectado. ✓" else "Drive não conectado.", style = T.bodyStrong, color = Depth.text)
-                if (ui.driveOn && ui.driveLast > 0) Text("Última cópia: ${fmt.format(java.util.Date(ui.driveLast))}.", style = T.small, color = Depth.muted)
-                ui.owner?.let { Text("Dono do Hélio: ${SettingsLogic.mask(it)}", style = T.small, color = Depth.muted) }
-                when {
-                    ui.checking -> Text("Perguntando ao Google qual é a conta…", style = T.small, color = Depth.muted)
-                    ui.driveError != null -> Text("Não consegui verificar: ${ui.driveError}.", style = T.small, color = Depth.danger)
-                    ui.driveEmail != null -> {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Conta ativa", style = T.small, color = Depth.muted)
-                                Text(if (show) ui.driveEmail else SettingsLogic.mask(ui.driveEmail), style = T.bodyStrong, color = Depth.text)
-                            }
-                            PanelButton(if (show) "Esconder" else "Mostrar") { show = !show }
-                        }
-                        val m = SettingsLogic.match(ui.driveEmail, ui.owner)
-                        Text(SettingsLogic.matchLine(m), style = T.small, color = if (m == SettingsLogic.Match.OTHER) Depth.danger else Depth.muted)
-                    }
-                    ui.driveChecked -> Text("O Google não informou o e-mail desta conta.", style = T.small, color = Depth.muted)
-                }
-                if (ui.driveOn) PanelButton(if (ui.checking) "Verificando…" else "Verificar conta", Modifier.fillMaxWidth(), strong = !ui.checking) { if (!ui.checking) onCheckDrive() }
-                else PanelButton("Conectar o Drive", Modifier.fillMaxWidth(), strong = true, onClick = onConnectDrive)
-                Text(
-                    "A verificação pergunta ao Google só o e-mail da conta, pelo conector \"Backup no Drive\". Nada mais sai do celular.",
-                    style = T.small, color = Depth.muted,
-                )
+                PanelButton(if (show) "Esconder" else "Mostrar") { show = !show }
             }
-            PanelButton("Fechar", Modifier.fillMaxWidth(), onClick = onClose)
+            val m = SettingsLogic.match(ui.driveEmail, ui.owner)
+            Text(SettingsLogic.matchLine(m), style = T.small, color = if (m == SettingsLogic.Match.OTHER) Depth.danger else Depth.muted)
         }
+        ui.driveChecked -> Text("O Google não informou o e-mail desta conta.", style = T.small, color = Depth.muted)
     }
+    if (ui.driveOn) PanelButton(if (ui.checking) "Verificando…" else "Verificar conta", Modifier.fillMaxWidth(), strong = !ui.checking) { if (!ui.checking) onCheckDrive() }
+    else PanelButton("Conectar o Drive", Modifier.fillMaxWidth(), strong = true, onClick = onConnectDrive)
+    Text(
+        "A verificação pergunta ao Google só o e-mail da conta, pelo conector \"Backup no Drive\". Nada mais sai do celular.",
+        style = T.small, color = Depth.muted,
+    )
 }
 
 /**
@@ -128,7 +98,7 @@ fun SettingsDialog(
  * daqui. Arrastar já vale para o teste; ao soltar, fica guardado.
  */
 @Composable
-private fun KeyboardPaceEditor(pace: KeyboardPace.Pace, onPace: (Int, Int) -> Unit) {
+internal fun KeyboardPaceEditor(pace: KeyboardPace.Pace, onPace: (Int, Int) -> Unit) {
     var open by remember(pace.openMs) { mutableStateOf(pace.openMs) }
     var close by remember(pace.closeMs) { mutableStateOf(pace.closeMs) }
     Text(
