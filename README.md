@@ -26,7 +26,7 @@ A conexão com o GitHub (token de leitura) continua existindo por dentro: é por
 
 `.github/workflows/build.yml` testa (`testDebugUnitTest`) e compila o APK de release (`Helio.apk`).
 
-- A chave de assinatura é a mesma do Zeus: os segredos `ZEUS_KEYSTORE_B64` e `ZEUS_KEYSTORE_PASSWORD`, no environment `ZEUS_KEYSTORE_B64`. Sem eles o APK sai com a chave de teste, o app se considera adulterado (a Wallet e as Gavetas não abrem) e nenhuma release é publicada.
+- A chave de assinatura é própria do Hélio, separada da do Zeus: os segredos `HELIO_KEYSTORE_B64` e `HELIO_KEYSTORE_PASSWORD`, nos segredos do repositório (apelido da chave: `helio`). Sem eles o APK sai com a chave de teste, o app se considera adulterado (a Wallet e as Gavetas não abrem) e nenhuma release é publicada.
 - Com os segredos, a release `ultima` é publicada na `main` do repositório `vtferrari99-hub/Helio-Monitor`, e é dela que o app lê a atualização (`BuildConfig.UPDATE_REPO`). O repositório é público: a release também fica.
 
 ## Dados de exemplo

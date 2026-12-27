@@ -22,8 +22,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write   # criar a release de teste
-    # a chave é a mesma do Zeus: o segredo (ZEUS_KEYSTORE_B64) fica guardado num "environment" com esse nome
-    environment: ZEUS_KEYSTORE_B64
+    # a chave é própria do Hélio: os segredos HELIO_KEYSTORE_B64 e HELIO_KEYSTORE_PASSWORD ficam nos segredos do repositório
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,15 +37,15 @@ jobs:
         with:
           validate-wrappers: true
 
-      # Se existir o segredo ZEUS_KEYSTORE_B64, assina sempre com a mesma chave
+      # Se existir o segredo HELIO_KEYSTORE_B64, assina sempre com a mesma chave
       - name: Preparar chave de assinatura
         env:
-          KS_B64: ${{ secrets.ZEUS_KEYSTORE_B64 }}
+          KS_B64: ${{ secrets.HELIO_KEYSTORE_B64 }}
         run: |
           umask 077
           if [ -n "$KS_B64" ]; then
-            printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/zeus.jks"
-            echo "ZEUS_KEYSTORE=$RUNNER_TEMP/zeus.jks" >> "$GITHUB_ENV"
+            printf '%s' "$KS_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/helio.jks"
+            echo "HELIO_KEYSTORE=$RUNNER_TEMP/helio.jks" >> "$GITHUB_ENV"
           fi
 
       - name: Testar os comandos do Hélio (botões fixos, sugestões, conversa)
@@ -56,7 +55,7 @@ jobs:
 
       - name: Compilar APK (release, com R8)
         env:
-          ZEUS_KEYSTORE_PASSWORD: ${{ secrets.ZEUS_KEYSTORE_PASSWORD }}
+          HELIO_KEYSTORE_PASSWORD: ${{ secrets.HELIO_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
@@ -80,7 +79,7 @@ jobs:
 
       - name: Apagar a chave do runner
         if: always()
-        run: rm -f "$RUNNER_TEMP/zeus.jks"
+        run: rm -f "$RUNNER_TEMP/helio.jks"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

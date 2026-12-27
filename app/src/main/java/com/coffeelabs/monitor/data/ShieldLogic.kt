@@ -40,8 +40,8 @@ data class Threat(
  * barreira a mais, não uma garantia. A digital em cada assinatura continua valendo.
  */
 object ShieldLogic {
-    /** Certificado da versão oficial do Hélio (o mesmo das releases do GitHub). SHA-1 77:76:B2:18:...:2B:F1. */
-    const val RELEASE_CERT_SHA256 = "1e2dfff1c93821b315037b55b23c55c7f76271a148d8be5450a9d07061d5233e"
+    /** Certificado da versão oficial do Hélio (o mesmo das releases do GitHub). Chave própria do Hélio, separada da do Zeus. SHA-1 F4:8D:E7:C5:...:20:16. */
+    const val RELEASE_CERT_SHA256 = "5a71c7a2562719f04b2c3eacb736cfd9a015cb2a69f0692e5b3f630f98404532"
 
     fun allowKey(kind: ThreatKind, pkg: String, cert: String?) = "${kind.name}:$pkg:${cert ?: "?"}"
 

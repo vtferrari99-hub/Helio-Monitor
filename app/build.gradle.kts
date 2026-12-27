@@ -36,16 +36,16 @@ android {
 
     // Chave fixa para o APK instalar por cima da versão anterior.
     // Vem de variáveis de ambiente (segredos do GitHub); sem elas, usa a chave de teste.
-    // Chave fixa: vem dos segredos do GitHub (ZEUS_KEYSTORE_B64 e ZEUS_KEYSTORE_PASSWORD).
+    // Chave fixa, própria do Hélio: vem dos segredos do GitHub (HELIO_KEYSTORE_B64 e HELIO_KEYSTORE_PASSWORD).
     // Sem eles, usa a chave de teste (aí precisa desinstalar antes de atualizar).
-    val ksPath = System.getenv("ZEUS_KEYSTORE")
+    val ksPath = System.getenv("HELIO_KEYSTORE")
     signingConfigs {
         if (ksPath != null && file(ksPath).exists()) {
             create("helio") {
                 storeFile = file(ksPath)
-                storePassword = System.getenv("ZEUS_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("ZEUS_KEY_ALIAS") ?: "zeus"
-                keyPassword = System.getenv("ZEUS_KEY_PASSWORD") ?: System.getenv("ZEUS_KEYSTORE_PASSWORD")
+                storePassword = System.getenv("HELIO_KEYSTORE_PASSWORD")?.trim()
+                keyAlias = System.getenv("HELIO_KEY_ALIAS") ?: "helio"
+                keyPassword = (System.getenv("HELIO_KEY_PASSWORD") ?: System.getenv("HELIO_KEYSTORE_PASSWORD"))?.trim()
             }
         }
     }
