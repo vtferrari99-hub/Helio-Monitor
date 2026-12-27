@@ -5,7 +5,7 @@ versao: 1.1.0
 
 ## Novidades
 O que mudou nas últimas versões.
-- 1.1.0 | O layout do Zeus 2.10.0 chegou ao Hélio. Fold aberto: Hélio embaixo, perto do teclado, com as falas saindo dele; cartões "Agora" em fila à direita. Balões e barra de chats com cor à escolha. Som com a capa da música. Configurações em lista, em vidro. Sua foto como fundo.
+- 1.1.0 | Layout do Zeus 2.10.0: no Fold aberto, Hélio embaixo com as falas saindo dele e cartões "Agora" à direita. Balões e barra de chats com cor à escolha. Som com a capa da música. Configurações em lista, em vidro. Sua foto como fundo.
 - 1.0.0 | O Hélio Monitor nasce do Zeus 2.6.0. O Hélio, que era o guia do Zeus, agora é o dono do app, em forma de átomo. Vieram os chats de segurança, a Wallet, o Earth e as abas; o treino dos bots, os Jogos, o BTC, os sites e o chat API ficaram no Zeus.
 
 ## Como usar
