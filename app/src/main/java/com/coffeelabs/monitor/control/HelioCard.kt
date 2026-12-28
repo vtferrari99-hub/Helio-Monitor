@@ -6,9 +6,14 @@ import com.coffeelabs.monitor.R
 
 /**
  * O cenário do Hélio nas notificações tranquilas (1.64.0): música, Firewall de prontidão ou com apps barrados e o
- * status "tudo seguro". Usa o mesmo visual escolhido no Hélio (dia, anoitecer, noite ou espaço), desenhado em
- * vetores (nenhuma imagem trafega na notificação). Alertas, avisos e qualquer piora continuam no padrão do Android,
- * para chamar atenção.
+ * status "tudo seguro". Usa o mesmo visual escolhido no Hélio (dia, anoitecer, noite ou espaço). Nenhuma imagem
+ * trafega na notificação: os desenhos são recursos do app, e o aviso leva só o número de cada um. Alertas, avisos e
+ * qualquer piora continuam no padrão do Android, para chamar atenção.
+ *
+ * O aviso tranquilo (Firewall e status) não tem moldura: o cenário ocupa toda a área que o Android entrega ao app e se
+ * desfaz nas bordas, e o Hélio é o átomo vivo (paira, e os dois elétrons dão a volta no núcleo). A coluna do ícone e a
+ * linha do nome e da hora são do Android desde a versão 12: nenhum app desenha ali. São dois layouts: o aberto
+ * ([calm]) e o fechado, de 48dp ([calmShort]).
  */
 object HelioCard {
 
@@ -26,13 +31,36 @@ object HelioCard {
         else -> R.drawable.zs_fundo_noite
     }
 
-    /** O card tranquilo: cenário, o Hélio de guarda no canto e o texto. */
-    fun calm(ctx: Context, title: String, text: String, maxLines: Int = 4): RemoteViews =
+    /** O cenário sem moldura (borda esfumada) do aviso tranquilo aberto. */
+    fun scene(look: String): Int = when (look) {
+        HelioCardLogic.DIA -> R.drawable.zs_cena_dia
+        HelioCardLogic.ANOITECER -> R.drawable.zs_cena_anoitecer
+        HelioCardLogic.ESPACO -> R.drawable.zs_cena_espaco
+        else -> R.drawable.zs_cena_noite
+    }
+
+    /** A faixa do horizonte do cenário, para o aviso tranquilo fechado. */
+    fun strip(look: String): Int = when (look) {
+        HelioCardLogic.DIA -> R.drawable.zs_faixa_dia
+        HelioCardLogic.ANOITECER -> R.drawable.zs_faixa_anoitecer
+        HelioCardLogic.ESPACO -> R.drawable.zs_faixa_espaco
+        else -> R.drawable.zs_faixa_noite
+    }
+
+    /** O aviso tranquilo aberto: o cenário na área toda, o Hélio vivo à esquerda e o texto. */
+    fun calm(ctx: Context, title: String, text: String): RemoteViews =
         RemoteViews(ctx.packageName, R.layout.notif_calmo).apply {
-            setImageViewResource(R.id.calmo_fundo, backdrop(look(ctx)))
+            setImageViewResource(R.id.calmo_fundo, scene(look(ctx)))
             setTextViewText(R.id.calmo_titulo, title)
             setTextViewText(R.id.calmo_texto, text)
-            setInt(R.id.calmo_texto, "setMaxLines", maxLines)
+        }
+
+    /** O aviso tranquilo fechado: a faixa do cenário, o Hélio vivo pequeno, o título e uma linha de texto. */
+    fun calmShort(ctx: Context, title: String, text: String): RemoteViews =
+        RemoteViews(ctx.packageName, R.layout.notif_calmo_curto).apply {
+            setImageViewResource(R.id.calmo_fundo, strip(look(ctx)))
+            setTextViewText(R.id.calmo_titulo, title)
+            setTextViewText(R.id.calmo_texto, text)
         }
 }
 

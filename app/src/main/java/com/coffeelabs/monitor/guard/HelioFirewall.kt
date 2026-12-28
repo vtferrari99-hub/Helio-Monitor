@@ -889,8 +889,10 @@ class HelioFirewall : VpnService() {
         // bloqueio geral, avisos e erros continuam no padrão do Android, para chamar atenção
         val calm = com.coffeelabs.monitor.control.HelioCardLogic.firewallCalm(text, runCatching { total(this) }.getOrDefault(false))
         if (calm) runCatching {
-            val view = com.coffeelabs.monitor.control.HelioCard.calm(this, "Firewall do Hélio", text)
-            b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(view).setCustomBigContentView(view)
+            val card = com.coffeelabs.monitor.control.HelioCard
+            b.setStyle(Notification.DecoratedCustomViewStyle())
+                .setCustomContentView(card.calmShort(this, "Firewall do Hélio", text))
+                .setCustomBigContentView(card.calm(this, "Firewall do Hélio", text))
         }.onFailure { b.setStyle(Notification.BigTextStyle().bigText(text)) }
         else b.setStyle(Notification.BigTextStyle().bigText(text))
         return b.build()

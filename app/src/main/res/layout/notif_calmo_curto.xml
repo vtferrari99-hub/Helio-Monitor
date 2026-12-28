@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aviso tranquilo do Hélio, fechado: uma faixa do horizonte do cenário, o Hélio vivo pequeno, o título e uma
+     linha de texto. Fechado, o Android dá ao app só 48dp de altura: antes o cartão aberto aparecia cortado ali. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="48dp">
+
+    <ImageView
+        android:id="@+id/calmo_fundo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/zs_faixa_noite" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingEnd="10dp">
+
+        <ProgressBar
+            style="@android:style/Widget.ProgressBar"
+            android:layout_width="41dp"
+            android:layout_height="47dp"
+            android:importantForAccessibility="no"
+            android:indeterminateDrawable="@drawable/zs_atomo_vivo"
+            android:indeterminateOnly="true"
+            android:indeterminateTint="@null"
+            android:maxWidth="41dp"
+            android:maxHeight="47dp"
+            android:minWidth="41dp"
+            android:minHeight="47dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/calmo_titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:shadowColor="#B3000000"
+                android:shadowDy="1"
+                android:shadowRadius="5"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/calmo_texto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:shadowColor="#B3000000"
+                android:shadowDy="1"
+                android:shadowRadius="4"
+                android:singleLine="true"
+                android:textColor="#FFE6EDF8"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

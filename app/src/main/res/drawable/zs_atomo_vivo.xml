@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- o Hélio vivo dos avisos tranquilos. Quem dá a partida é a barra de progresso do layout (o Android só anima
+     sozinho, dentro de um aviso, o desenho de uma barra de progresso). Com as animações do sistema desligadas, fica parado. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/zs_atomo">
+    <target android:name="corpo" android:animation="@animator/zs_flutua" />
+    <target android:name="sombra" android:animation="@animator/zs_sombra" />
+    <target android:name="aura" android:animation="@animator/zs_aura" />
+    <target android:name="ea_tras" android:animation="@animator/zs_orbita_a_tras" />
+    <target android:name="ea_frente" android:animation="@animator/zs_orbita_a_frente" />
+    <target android:name="eb_tras" android:animation="@animator/zs_orbita_b_tras" />
+    <target android:name="eb_frente" android:animation="@animator/zs_orbita_b_frente" />
+</animated-vector>

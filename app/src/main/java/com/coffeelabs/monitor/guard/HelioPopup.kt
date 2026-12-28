@@ -91,7 +91,7 @@ object HelioPopup {
         }
         // 1.64.0: o status "tudo seguro" (silencioso, de 30 em 30 min) ganha o cenário do Hélio; o resto fica como era
         val calm = com.coffeelabs.monitor.control.HelioCardLogic.statusCalm(tone == Tone.GOOD, channel == MonitorApp.CHANNEL_STATUS)
-        fun view(maxLines: Int) = if (calm) com.coffeelabs.monitor.control.HelioCard.calm(ctx, title, text, maxLines.coerceAtMost(4))
+        fun view(maxLines: Int) = if (calm) com.coffeelabs.monitor.control.HelioCard.calm(ctx, title, text)
         else RemoteViews(ctx.packageName, R.layout.helio_popup).apply {
             setTextViewText(R.id.zp_title, title)
             setTextViewText(R.id.zp_text, text)
@@ -103,7 +103,8 @@ object HelioPopup {
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(view(2))
+            // fechado, o Android dá só 48dp: o aviso tranquilo tem um layout próprio para essa altura
+            .setCustomContentView(if (calm) com.coffeelabs.monitor.control.HelioCard.calmShort(ctx, title, text) else view(2))
             .setCustomHeadsUpContentView(view(3))
             .setCustomBigContentView(view(8))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -112,7 +113,8 @@ object HelioPopup {
             .setContentIntent(openHelio(ctx, id, alertId))
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
-        buttons.take(3).forEach { b.addAction(0, it.label, pending(ctx, it, id)) }
+        // o aviso tranquilo não leva botão: o toque nele já abre o Hélio, e a linha do botão vira cenário
+        if (!calm) buttons.take(3).forEach { b.addAction(0, it.label, pending(ctx, it, id)) }
         runCatching { NotificationManagerCompat.from(ctx).notify(id, b.build()) }
     }
 
