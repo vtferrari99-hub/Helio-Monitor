@@ -54,14 +54,12 @@ class NowLogicTest {
         assertEquals("", NowLogic.whenText(agora + 3_600_000L, agora, sp))
     }
 
-    @Test fun bateriaERede() {
-        assertEquals(Tone.BAD, tile(Now(ready = true, battery = 14), Go.BATERIA).tone)
-        assertEquals("hora de carregar", tile(Now(ready = true, battery = 14), Go.BATERIA).note)
-        assertEquals("carregando", tile(Now(ready = true, battery = 14, charging = true), Go.BATERIA).note)
-        assertEquals("economia ligada", tile(Now(ready = true, battery = 60, saving = true), Go.BATERIA).note)
-        assertEquals("Wi-Fi desligado", tile(Now(ready = true, net = Net.DADOS, wifiOn = false), Go.REDE).note)
-        assertEquals("Wi-Fi", tile(Now(ready = true, net = Net.WIFI, wifiOn = true), Go.REDE).value)
+    @Test fun soFirewallEAlertasNoQuadro() {
+        // 1.3.1: a bateria e a rede saíram do quadro "Agora" (a barra do alto já mostra as duas)
+        assertEquals(listOf(Go.FIREWALL, Go.ALERTAS), NowLogic.tiles(Now(ready = true, net = Net.WIFI), agora, sp).map { it.go })
+        // a linha da Casa na lista de chats continua avisando quando se está fora do Wi-Fi
         assertEquals("fora do Wi-Fi", NowLogic.line("chat:casa", Now(ready = true, net = Net.DADOS), Locks())?.text)
+        assertNull(NowLogic.line("chat:casa", Now(ready = true, net = Net.WIFI), Locks()))
     }
 
     @Test fun cofresSoDizemSeEstaoAbertos() {
@@ -86,8 +84,6 @@ class NowLogicTest {
             Now(), Now(ready = true), Now(ready = true, fwRunning = true, fwBlocked = 1), Now(ready = true, fwRunning = true, fwTotal = true),
             Now(ready = true, fwBlocked = 3), Now(ready = true, locked = true), Now(ready = true, alerts = 0), Now(ready = true, alerts = 4),
             Now(ready = true, alerts = 2, alertAt = agora - 3_600_000L), Now(ready = true, alerts = 2, alertAt = agora - 86_400_000L * 40),
-            Now(ready = true, battery = 12), Now(ready = true, battery = 80, saving = true), Now(ready = true, battery = 100, charging = true),
-            Now(ready = true, net = HelioBarLogic.Net.DADOS, wifiOn = false), Now(ready = true, net = HelioBarLogic.Net.NADA), Now(ready = true, net = HelioBarLogic.Net.WIFI),
             Now(ready = true, fwRunning = true, fwBlocked = 120),
         )
         for (n in casos) for (t in NowLogic.tiles(n, agora, sp)) {
@@ -100,11 +96,11 @@ class NowLogicTest {
         assertEquals("ontem", NowLogic.compact("o último foi ontem"))
         assertEquals("faz 5 dias", NowLogic.compact("o último faz 5 dias"))
         // o que não tem forma curta fica como está
-        assertEquals("conectado", NowLogic.compact("conectado"))
+        assertEquals("Ligado", NowLogic.compact("Ligado"))
     }
 
     @Test fun cabeNoCartao() {
-        val casos = listOf(Now(), Now(ready = true), Now(ready = true, fwRunning = true, fwBlocked = 120, alerts = 99, alertAt = agora - 86_400_000L * 40, battery = 100, charging = true))
+        val casos = listOf(Now(), Now(ready = true), Now(ready = true, fwRunning = true, fwBlocked = 120, alerts = 99, alertAt = agora - 86_400_000L * 40))
         for (n in casos) for (t in NowLogic.tiles(n, agora, sp)) {
             assertTrue(t.value, t.value.length <= 11)
             assertTrue(t.note, t.note.length <= 28)

@@ -7,6 +7,8 @@ import java.util.TimeZone
  * O que o Hélio conta de relance na tela grande (2.6.0), sem Android, para dar para testar: o quadro "Agora" do chat
  * inicial e a linha de cada chat na lista fixa.
  *
+ * 1.3.1: a bateria e a rede saíram do quadro (a barra do alto da tela já mostra as duas); ficaram o firewall e os alertas.
+ *
  * Regra de segurança: aqui só entra situação (ligado, trancado, quantos). Nunca saldo, código, nome de app barrado,
  * nome da rede nem o que foi falado. O que só abre com a digital (Conectores, API, Gavetas, GitHub) diz só isso.
  */
@@ -17,11 +19,10 @@ object NowLogic {
         val ready: Boolean = false,
         val fwRunning: Boolean = false, val fwTotal: Boolean = false, val fwBlocked: Int = 0,
         val alerts: Int? = null, val alertAt: Long = 0L, val locked: Boolean = false,
-        val battery: Int = -1, val charging: Boolean = false, val saving: Boolean = false,
-        val net: HelioBarLogic.Net = HelioBarLogic.Net.NADA, val wifiOn: Boolean? = null,
+        val net: HelioBarLogic.Net = HelioBarLogic.Net.NADA,
     )
 
-    enum class Go { FIREWALL, ALERTAS, BATERIA, REDE }
+    enum class Go { FIREWALL, ALERTAS }
 
     /** GOOD = tudo certo; WARN = pede um olhar; BAD = sem proteção ou no fim; PLAIN = só informação. */
     enum class Tone { GOOD, WARN, BAD, PLAIN }
@@ -50,7 +51,7 @@ object NowLogic {
         }
     }
 
-    fun tiles(n: Now, nowMs: Long, zone: TimeZone = TimeZone.getDefault()): List<Tile> = listOf(firewall(n), alerts(n, nowMs, zone), battery(n), net(n))
+    fun tiles(n: Now, nowMs: Long, zone: TimeZone = TimeZone.getDefault()): List<Tile> = listOf(firewall(n), alerts(n, nowMs, zone))
 
     private fun firewall(n: Now): Tile {
         val (value, note, tone) = when {
@@ -71,28 +72,9 @@ object NowLogic {
         else -> Tile(Go.ALERTAS, "Alertas", toSee(n.alerts), whenText(n.alertAt, nowMs, zone).ifEmpty { "esperando você decidir" }, "${n.alerts}", Tone.WARN)
     }
 
-    private fun battery(n: Now): Tile {
-        val low = HelioBarLogic.low(n.battery, n.charging)
-        val value = if (n.battery < 0) "Lendo…" else "${n.battery}%"
-        val note = when {
-            n.battery < 0 -> ""
-            n.charging -> "carregando"
-            n.saving -> "economia ligada"
-            low -> "hora de carregar"
-            else -> "economia desligada"
-        }
-        return Tile(Go.BATERIA, "Bateria", value, note, if (n.battery < 0) "…" else value, if (n.battery < 0) Tone.PLAIN else if (low) Tone.BAD else Tone.GOOD)
-    }
-
-    private fun net(n: Now): Tile = when (n.net) {
-        HelioBarLogic.Net.WIFI -> Tile(Go.REDE, "Rede", "Wi-Fi", "conectado", "Wi-Fi", Tone.PLAIN)
-        HelioBarLogic.Net.DADOS -> Tile(Go.REDE, "Rede", "Móvel", if (n.wifiOn == false) "Wi-Fi desligado" else "fora do Wi-Fi", "Móvel", Tone.PLAIN)
-        HelioBarLogic.Net.NADA -> Tile(Go.REDE, "Rede", "Sem rede", if (n.wifiOn == false) "Wi-Fi desligado" else "sem internet agora", "Sem rede", if (n.ready) Tone.WARN else Tone.PLAIN)
-    }
-
     /**
      * 2.9.0: os cartões ficaram estreitos (98 dp), então o texto é encurtado sem mudar o que ele diz:
-     * "2 apps barrados" → "2 barrados", "economia desligada" → "economia off"…
+     * "2 apps barrados" → "2 barrados", "nada suspeito" → "tudo certo"…
      */
     fun compact(text: String): String = when {
         text == "nenhum app barrado" -> "nada barrado"
@@ -104,11 +86,6 @@ object NowLogic {
         text == "tudo travado, menos o Hélio" -> "tudo travado"
         text == "esperando você decidir" -> "a decidir"
         text == "abre com a digital" -> "pede digital"
-        text == "economia ligada" -> "economia"
-        text == "economia desligada" -> "sem economia"
-        text == "hora de carregar" -> "carregar já"
-        text == "Wi-Fi desligado" -> "Wi-Fi off"
-        text == "sem internet agora" -> "sem internet"
         text.startsWith("o último ") -> text.removePrefix("o último ").removePrefix("foi ")
         else -> text
     }

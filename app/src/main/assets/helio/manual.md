@@ -1,10 +1,11 @@
-versao: 1.3.0
+versao: 1.3.1
 # Manual do Hélio
 # Formato (lido pelo chat Manual): "## Seção", "### Grupo", "- o que você diz | o que o Hélio faz"; outras linhas = texto de abertura.
 # REGRA: toda versão nova atualiza este arquivo (a "versao" acima e a seção Novidades). O teste ManualTest trava o build se esquecer.
 
 ## Novidades
 O que mudou nas últimas versões.
+- 1.3.1 | Quadro "Agora" mais enxuto: saíram os cartões da Bateria e da Rede, que a barra do alto da tela já mostra. Ficam o card do Hélio, o Firewall e os Alertas.
 - 1.3.0 | Balões de quadrinhos: a fala do Hélio está sempre num balão com rabicho apontando para ele, de dia e à noite. A fala nova aparece letra por letra. O Manual abre os assuntos e os comandos ali mesmo, sem ir para a conversa.
 - 1.2.1 | Avisos tranquilos ("tudo seguro" e Firewall) com o cenário na área toda do aviso, sem moldura, e o Hélio vivo: ele paira e os dois elétrons dão a volta no núcleo. Fechado, o aviso mostra uma faixa do cenário. O "tudo seguro" abre o Hélio com um toque.
 - 1.2.0 | O Hélio ganhou corpo no chat Earth: de capa vermelha e coroa de dois elétrons, ele anda quando a Terra gira, corre se você arrasta rápido, voa nas viagens, comemora na chegada e senta quando nada acontece.
@@ -60,7 +61,7 @@ Todos ficam numa lista só, no botão de chats. Em qualquer chat ou aba, toque n
 ### Tela grande (Fold aberto)
 - (sozinho) lista de chats ao lado | Com o Fold aberto, a lista fica à esquerda e o chat à direita. Cada linha diz a situação do chat (ligado, trancado, quantos alertas), nunca saldo, código ou o que foi falado.
 - (puxe ou toque na barrinha do meio) encolher a lista | Fica só com os ícones e o chat ganha espaço. O botão ao lado da lupa e o "Chats" dos comandos fazem o mesmo. O Hélio lembra como você deixou.
-- (no chat do Hélio) quadro "Agora" | Firewall, alertas, bateria e rede em quatro cartões, em fila na direita; tocar abre o chat ou responde ali. Com o teclado aberto, viram ícone e valor.
+- (no chat do Hélio) quadro "Agora" | O card do Hélio, o firewall e os alertas, em fila na direita; tocar abre o chat. Com o teclado aberto, viram ícone e valor.
 - (no chat do Hélio) Hélio embaixo | Ele fica acima da barra de escrever e sobe junto com o teclado; as falas saem dele. Tocar nele abre os avisos (sem avisos, o som).
 - (toque num balão do Hélio) | Abre as cores dos balões ali mesmo: Dourado (a de fábrica), Multicor, Azul, Violeta, Petróleo, Rosa, Verde ou Âmbar. "Mais ajustes" leva às Configurações.
 - (toque num balão enquanto o Hélio escreve) | Mostra a fala inteira na hora. Com o "Modo calmo" ligado, a fala já aparece de uma vez.
