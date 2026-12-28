@@ -84,19 +84,16 @@ internal object HelioBodyArt {
         bmp.alpha = 255
     }
 
-    /** A cena inteira do chat Earth: sombra, brilho, corpo e faíscas. ([cx], [cy]) = o centro da Terra na tela. */
-    fun scene(c: Canvas, sheets: HelioSheets, h: EarthHelio, cx: Float, cy: Float) {
+    /** A cena inteira do chat Earth: sombra, brilho, corpo e faíscas, tudo em px da área do chat. */
+    fun scene(c: Canvas, sheets: HelioSheets, h: EarthHelio) {
         // as folhas moram na placa de vídeo: numa tela desenhada só pelo processador (captura de tela antiga) ele fica de fora
         if (!c.isHardwareAccelerated) return
         val s = h.s
-        val px = cx + h.x
-        val py = cy + h.y
         val up = h.actor.height(s)
-        val fl = h.lift
-        shadow(c, px + 20 * s * fl, py + 1 + 33 * s * fl, s, up * (1 + fl), 0.5f - 0.2f * fl)
-        stamp(c, glow, px, py - up - 150 * s, (320 + 133 * fl) * s, (320 + 133 * fl) * s, 0.16f, glowing = true)
-        body(c, sheets, h.actor, px, py, s)
-        sparks(c, h.sparks, cx, cy)
+        shadow(c, h.x, h.y + 1, s, up, 0.5f)
+        stamp(c, glow, h.x, h.y - up - 150 * s, 320 * s, 320 * s, 0.16f, glowing = true)
+        body(c, sheets, h.actor, h.x, h.y, s)
+        sparks(c, h.sparks, 0f, 0f)
     }
 
     /** A sombra no chão: fica menor e mais fraca quanto mais alto ele está. */
@@ -183,7 +180,7 @@ internal object HelioBodyArt {
         c.restore()
     }
 
-    /** As faíscas, a partir do centro da Terra: acendem rápido e apagam devagar. */
+    /** As faíscas, a partir do ponto ([cx], [cy]): acendem rápido e apagam devagar. */
     fun sparks(c: Canvas, sparks: HelioSparks, cx: Float, cy: Float) {
         for (q in sparks.dots) {
             val u = q.t / q.life

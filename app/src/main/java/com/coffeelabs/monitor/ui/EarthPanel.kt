@@ -110,7 +110,7 @@ import kotlin.math.roundToInt
 /** A Terra do chat Earth (2.5.0): vive fora da tela, para abrir ou fechar o Fold (que recria a tela) não perder o lugar. */
 internal object EarthView {
     val motion = EarthMotion()
-    /** O Hélio de corpo inteiro que anda pela Terra (1.2.0). */
+    /** O Hélio de corpo inteiro do chat Earth (1.2.0; desde a 1.4.0, de prontidão num canto). */
     val helio = com.coffeelabs.monitor.ui.kit.EarthHelio()
 
     /** Muda a cada quadro novo: quem desenha lê isto. */
@@ -340,7 +340,7 @@ internal fun EarthPanel(visible: Boolean, modifier: Modifier = Modifier, title: 
             .semantics { contentDescription = "A Terra vista do satélite. Arraste para girar; dois dedos dão zoom."; role = Role.Image }
             .earthTouch { root },
     ) {
-        // o Hélio de corpo inteiro, com os pés no meio da Terra: fica atrás do título, do balão e dos botões
+        // o Hélio de corpo inteiro, de prontidão num canto (um toque nele troca de canto): fica atrás do título e dos botões
         EarthHelioLayer(visible, Modifier.matchParentSize())
         Column(Modifier.align(Alignment.TopCenter).padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, style = T.title.copy(shadow = shade), color = Color.White)
