@@ -1,10 +1,11 @@
-versao: 1.2.0
+versao: 1.3.0
 # Manual do Hélio
 # Formato (lido pelo chat Manual): "## Seção", "### Grupo", "- o que você diz | o que o Hélio faz"; outras linhas = texto de abertura.
 # REGRA: toda versão nova atualiza este arquivo (a "versao" acima e a seção Novidades). O teste ManualTest trava o build se esquecer.
 
 ## Novidades
 O que mudou nas últimas versões.
+- 1.3.0 | Balões de quadrinhos: a fala do Hélio está sempre num balão com rabicho apontando para ele, de dia e à noite. A fala nova aparece letra por letra. O Manual abre os assuntos e os comandos ali mesmo, sem ir para a conversa.
 - 1.2.0 | O Hélio ganhou corpo no chat Earth: de capa vermelha e coroa de dois elétrons, ele anda quando a Terra gira, corre se você arrasta rápido, voa nas viagens, comemora na chegada e senta quando nada acontece.
 - 1.1.0 | Layout do Zeus 2.10.0: no Fold aberto, Hélio embaixo com as falas saindo dele e cartões "Agora" à direita. Balões e barra de chats com cor à escolha. Som com a capa da música. Configurações em lista, em vidro. Sua foto como fundo.
 - 1.0.0 | O Hélio Monitor nasce do Zeus 2.6.0. O Hélio, que era o guia do Zeus, agora é o dono do app, em forma de átomo. Vieram os chats de segurança, a Wallet, o Earth e as abas; o treino dos bots, os Jogos, o BTC, os sites e o chat API ficaram no Zeus.
@@ -61,6 +62,7 @@ Todos ficam numa lista só, no botão de chats. Em qualquer chat ou aba, toque n
 - (no chat do Hélio) quadro "Agora" | Firewall, alertas, bateria e rede em quatro cartões, em fila na direita; tocar abre o chat ou responde ali. Com o teclado aberto, viram ícone e valor.
 - (no chat do Hélio) Hélio embaixo | Ele fica acima da barra de escrever e sobe junto com o teclado; as falas saem dele. Tocar nele abre os avisos (sem avisos, o som).
 - (toque num balão do Hélio) | Abre as cores dos balões ali mesmo: Dourado (a de fábrica), Multicor, Azul, Violeta, Petróleo, Rosa, Verde ou Âmbar. "Mais ajustes" leva às Configurações.
+- (toque num balão enquanto o Hélio escreve) | Mostra a fala inteira na hora. Com o "Modo calmo" ligado, a fala já aparece de uma vez.
 - (paleta no alto da barra de chats) | Abre as cores da barra e da lista de chats: Grafite, Azul, Violeta, Petróleo, Vinho, Verde ou Âmbar.
 
 ## Conversa

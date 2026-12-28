@@ -16,9 +16,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.coffeelabs.monitor.MonitorViewModel
 import com.coffeelabs.monitor.RoomsUi
 import com.coffeelabs.monitor.assistant.ChatAction
@@ -91,17 +95,21 @@ internal fun RoomPanel(
             "storm" -> PanelHead(id, rooms.name, "revisor de código · só leitura", big = "Cole o código", sub = "Eu procuro falhas de segurança")
             else -> PanelHead(id, rooms.name, "sempre com a fonte", big = "O que procurar?", sub = "Escreva embaixo ou escolha")
         }
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val scroll = rememberScrollState()
+        // 1.3.0: o Manual abre os assuntos ali mesmo; cada página nova começa do alto
+        if (id == "manual") LaunchedEffect(ManualNav.at) { scroll.scrollTo(0) }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when (id) {
                 "casa" -> HomeRows(visible, ask)
                 "seguranca" -> SafetyRows(vm, ask)
                 "storage" -> StorageRows(visible, ask)
-                "manual" -> ManualRows(ask)
+                "manual" -> ManualRows()
                 "storm" -> { val ctx = LocalContext.current; PanelCta("Colar código", Modifier.fillMaxWidth()) { onDraft(RoomLogic.paste(clip(ctx))) } }
                 "pesquisas" -> PanelCta("Pesquisa profunda", Modifier.fillMaxWidth()) { onDraft("pesquisa profunda sobre ") }
             }
             val (label, q) = RoomLogic.cta(id)
-            if (q.isNotEmpty()) PanelCta(label, Modifier.fillMaxWidth()) { ask(q) }
+            // as Novidades do Manual são uma linha dele (abrem ali mesmo), não um pedido para a conversa
+            if (q.isNotEmpty() && id != "manual") PanelCta(label, Modifier.fillMaxWidth()) { ask(q) }
             RoomLines(id, rooms, go, onMemory)
             Spacer(Modifier.height(8.dp))
         }
@@ -268,28 +276,57 @@ private fun StorageRows(visible: Boolean, ask: (String) -> Unit) {
 
 // ---------- Manual ----------
 
+/** 1.3.0: onde você está no Manual (assunto e grupo) e o manual já lido. Nada aqui é gravado. */
+private object ManualNav {
+    var at by androidx.compose.runtime.mutableStateOf(com.coffeelabs.monitor.brain.ManualBrowse.Place())
+    var book: com.coffeelabs.monitor.brain.Manual? = null
+}
+
 @Composable
-private fun manualSections(): Pair<String, List<Pair<String, Int>>>? {
+private fun manualBook(): com.coffeelabs.monitor.brain.Manual? {
     val app = LocalContext.current.applicationContext
-    val v by produceState<Pair<String, List<Pair<String, Int>>>?>(null) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                val m = app.assets.open("helio/manual.md").bufferedReader().use { ManualLogic.parse(it.readText()) }
-                m.version to m.sections.filter { it.title != ManualLogic.NEWS }.map { it.title to it.entries.size }
-            }.getOrNull()
-        }
+    val v by produceState(ManualNav.book) {
+        if (value == null) value = withContext(Dispatchers.IO) {
+            runCatching { app.assets.open("helio/manual.md").bufferedReader().use { ManualLogic.parse(it.readText()) } }.getOrNull()
+        }.also { ManualNav.book = it }
     }
     return v
 }
 
+/**
+ * 1.3.0: o Manual é um manual de comandos, aberto ali mesmo: assunto, depois o grupo, depois os comandos. Antes,
+ * tocar num assunto mandava "manual X" para a conversa e a tela mudava. A busca continua pela barra de escrever.
+ */
 @Composable
 private fun ManualHead(name: String) {
-    val m = manualSections()
-    PanelHead("manual", name, if (m == null) "lendo…" else "Hélio ${m.first}", big = if (m == null) "Manual" else "${m.second.sumOf { it.second }} comandos", sub = "Procure embaixo ou abra um assunto")
+    val m = manualBook()
+    if (m == null) { PanelHead("manual", name, "lendo…", big = "Manual", sub = "Abra um assunto ou procure embaixo"); return }
+    val page = com.coffeelabs.monitor.brain.ManualBrowse.page(m, ManualNav.at)
+    val up = page.up
+    androidx.activity.compose.BackHandler(enabled = up != null) { if (up != null) ManualNav.at = up }
+    PanelHead("manual", name, "Hélio ${m.version}", big = page.big, sub = page.sub, onBack = if (up != null) ({ ManualNav.at = up }) else null)
 }
 
 @Composable
-private fun ManualRows(ask: (String) -> Unit) {
-    val list = manualSections()?.second ?: return
-    Column { list.forEachIndexed { i, (t, n) -> PanelRow(t, PanelLogic.count(n, "comando", "comandos"), last = i == list.lastIndex, onClick = { ask("manual $t") }) } }
+private fun ManualRows() {
+    val m = manualBook() ?: return
+    val p = LocalPalette.current
+    val page = com.coffeelabs.monitor.brain.ManualBrowse.page(m, ManualNav.at)
+    Column {
+        if (page.intro.isNotBlank()) Text(page.intro, style = T.small.copy(fontSize = 13.sp, lineHeight = 18.sp), color = p.muted, modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp))
+        page.rows.forEachIndexed { i, r ->
+            PanelRow(r.title, r.sub, last = i == page.rows.lastIndex, onClick = { ManualNav.at = com.coffeelabs.monitor.brain.ManualBrowse.open(r) })
+        }
+        page.entries.forEachIndexed { i, e ->
+            Column(
+                Modifier.fillMaxWidth()
+                    .drawBehind { if (i != page.entries.lastIndex) drawLine(p.text.copy(alpha = 0.08f), Offset(8.dp.toPx(), size.height), Offset(size.width - 8.dp.toPx(), size.height), 1.dp.toPx()) }
+                    .padding(horizontal = 8.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(e.say, style = T.bodyStrong, color = p.text)
+                if (e.does.isNotEmpty()) Text(e.does, style = T.small.copy(fontSize = 13.sp, lineHeight = 18.sp), color = p.muted)
+            }
+        }
+    }
 }

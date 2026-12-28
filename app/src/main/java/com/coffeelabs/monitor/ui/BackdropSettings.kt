@@ -76,7 +76,7 @@ internal fun HoleSettings() {
 internal fun Look2Settings() {
     val ctx = LocalContext.current
     FundoToggle("Visual 2.0", "Esfera e céus novos, chats em folha e painéis sólidos. Desligado, volta o visual de antes.", Look2.on) { Look2.setOn(ctx, it) }
-    if (Look2.on) FundoToggle("Resposta em balão", "À noite, as respostas do Hélio voltam para o balão colorido. De dia elas já ficam em balão.", Look2.balloons) { Look2.setBalloons(ctx, it) }
+    // 1.3.0: a fala do Hélio está sempre em balão de quadrinhos; a chave "Resposta em balão" saiu
 }
 
 /** Configurações → Aberturas: ligar a abertura do Hélio, escolher a longa e a velocidade dela, tudo no mesmo lugar. */
