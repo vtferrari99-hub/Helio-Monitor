@@ -10,7 +10,7 @@ import com.coffeelabs.monitor.R
  * trafega na notificação: os desenhos são recursos do app, e o aviso leva só o número de cada um. Alertas, avisos e
  * qualquer piora continuam no padrão do Android, para chamar atenção.
  *
- * O aviso tranquilo (Firewall e status) não tem moldura: o cenário ocupa toda a área que o Android entrega ao app e se
+ * O aviso tranquilo (Firewall e status) não tem moldura (1.2.1): o cenário ocupa toda a área que o Android entrega ao app e se
  * desfaz nas bordas, e o Hélio é o átomo vivo (paira, e os dois elétrons dão a volta no núcleo). A coluna do ícone e a
  * linha do nome e da hora são do Android desde a versão 12: nenhum app desenha ali. São dois layouts: o aberto
  * ([calm]) e o fechado, de 48dp ([calmShort]).

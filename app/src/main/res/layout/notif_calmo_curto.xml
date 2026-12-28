@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aviso tranquilo do Hélio, fechado: uma faixa do horizonte do cenário, o Hélio vivo pequeno, o título e uma
+<!-- Aviso tranquilo do Hélio, fechado (1.2.1): uma faixa do horizonte do cenário, o Hélio vivo pequeno, o título e uma
      linha de texto. Fechado, o Android dá ao app só 48dp de altura: antes o cartão aberto aparecia cortado ali. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"

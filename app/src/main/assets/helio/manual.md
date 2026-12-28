@@ -1,10 +1,11 @@
-versao: 1.2.0
+versao: 1.2.1
 # Manual do Hélio
 # Formato (lido pelo chat Manual): "## Seção", "### Grupo", "- o que você diz | o que o Hélio faz"; outras linhas = texto de abertura.
 # REGRA: toda versão nova atualiza este arquivo (a "versao" acima e a seção Novidades). O teste ManualTest trava o build se esquecer.
 
 ## Novidades
 O que mudou nas últimas versões.
+- 1.2.1 | Avisos tranquilos ("tudo seguro" e Firewall) com o cenário na área toda do aviso, sem moldura, e o Hélio vivo: ele paira e os dois elétrons dão a volta no núcleo. Fechado, o aviso mostra uma faixa do cenário. O "tudo seguro" abre o Hélio com um toque.
 - 1.2.0 | O Hélio ganhou corpo no chat Earth: de capa vermelha e coroa de dois elétrons, ele anda quando a Terra gira, corre se você arrasta rápido, voa nas viagens, comemora na chegada e senta quando nada acontece.
 - 1.1.0 | Layout do Zeus 2.10.0: no Fold aberto, Hélio embaixo com as falas saindo dele e cartões "Agora" à direita. Balões e barra de chats com cor à escolha. Som com a capa da música. Configurações em lista, em vidro. Sua foto como fundo.
 - 1.0.0 | O Hélio Monitor nasce do Zeus 2.6.0. O Hélio, que era o guia do Zeus, agora é o dono do app, em forma de átomo. Vieram os chats de segurança, a Wallet, o Earth e as abas; o treino dos bots, os Jogos, o BTC, os sites e o chat API ficaram no Zeus.
