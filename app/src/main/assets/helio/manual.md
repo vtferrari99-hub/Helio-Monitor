@@ -1,10 +1,11 @@
-versao: 1.1.0
+versao: 1.2.0
 # Manual do Hélio
 # Formato (lido pelo chat Manual): "## Seção", "### Grupo", "- o que você diz | o que o Hélio faz"; outras linhas = texto de abertura.
 # REGRA: toda versão nova atualiza este arquivo (a "versao" acima e a seção Novidades). O teste ManualTest trava o build se esquecer.
 
 ## Novidades
 O que mudou nas últimas versões.
+- 1.2.0 | O Hélio ganhou corpo no chat Earth: de capa vermelha e coroa de dois elétrons, ele anda quando a Terra gira, corre se você arrasta rápido, voa nas viagens, comemora na chegada e senta quando nada acontece.
 - 1.1.0 | Layout do Zeus 2.10.0: no Fold aberto, Hélio embaixo com as falas saindo dele e cartões "Agora" à direita. Balões e barra de chats com cor à escolha. Som com a capa da música. Configurações em lista, em vidro. Sua foto como fundo.
 - 1.0.0 | O Hélio Monitor nasce do Zeus 2.6.0. O Hélio, que era o guia do Zeus, agora é o dono do app, em forma de átomo. Vieram os chats de segurança, a Wallet, o Earth e as abas; o treino dos bots, os Jogos, o BTC, os sites e o chat API ficaram no Zeus.
 
@@ -40,7 +41,7 @@ Todos ficam numa lista só, no botão de chats. Em qualquer chat ou aba, toque n
 - USBc | A porta USB-C: trava USB (liga e desliga com a digital), o que está plugado agora, um card por aparelho com a linha do tempo dele e a lista de confiança. Fixo: não pode ser apagado.
 - Fundos | A ordem do botão de visual: setas sobem e descem, a chave pula um visual, "Testar a ordem" e "Voltar ao padrão"; e a sua foto como fundo. Diga "buraco negro depois do dia" ou "pular a chuva". Também em Configurações → Fundos. Fixo.
 - Alertas | Tudo o que o Hélio viu e achou suspeito (apps, arquivos recebidos e avisos), com a chave "Conheço / Não conheço" ao lado de cada item. Fixo: não pode ser apagado.
-- Earth | A Terra vista do satélite, na hora de agora: gire com um dedo, abra dois para o zoom, dê dois toques para ir até o lugar, ou peça ("mostra o Japão"). Toque no Hélio para a aula. Tudo no celular, sem internet e sem a sua localização. Fixo: não pode ser apagado.
+- Earth | A Terra do satélite, na hora de agora: gire com um dedo, abra dois para o zoom, dê dois toques num lugar ou peça ("mostra o Japão"). O Hélio anda por ela e voa nas viagens. Toque na esfera dele para a aula. Tudo no celular, sem internet nem localização. Fixo.
 - Manual | Este chat: os comandos e chats do Hélio. Fixo: não pode ser apagado.
 - novo chat X / renomear chat para Y / apagar chat X | Chats seus (Geral, Manual, Wallet, USBc, Fundos, Alertas e Earth não saem).
 - chats / abrir chat casa | Lista e troca de chat.

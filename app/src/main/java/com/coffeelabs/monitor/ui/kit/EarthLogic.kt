@@ -172,6 +172,9 @@ class EarthMotion {
 
     val flying: Boolean get() = to != null
 
+    /** Para onde a viagem vai (null fora de viagem). */
+    val goal: EarthLogic.Cam? get() = to
+
     private fun goal(on: Boolean) = if (on) 1f else 0f
 
     fun grab() { held = true; to = null; spin = 0.0; vLat = 0.0; vLon = 0.0 }
