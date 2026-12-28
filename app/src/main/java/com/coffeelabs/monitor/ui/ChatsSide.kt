@@ -1,13 +1,8 @@
 package com.coffeelabs.monitor.ui
 
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.net.wifi.WifiManager
-import android.os.BatteryManager
-import android.os.PowerManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.shadow
@@ -87,7 +82,7 @@ object SideLook {
 
 /**
  * O que o próprio celular informa para o quadro "Agora" e para as linhas da lista: estado do firewall do Hélio, quantos
- * alertas, bateria e tipo de rede. Só lê, só com o Hélio à vista, e não guarda nada.
+ * alertas e tipo de rede. Só lê, só com o Hélio à vista, e não guarda nada.
  */
 object NowBus {
     val now = MutableStateFlow(NowLogic.Now())
@@ -108,8 +103,6 @@ object NowBus {
     }
 
     private fun read(app: Context): NowLogic.Now {
-        val bat = runCatching { app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }.getOrNull()
-        val st = bat?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val locked = runCatching { com.coffeelabs.monitor.brain.ChatVault.locked(app) }.getOrDefault(true)
         val alerts = if (locked) null else AlertasBus.items.value
         return NowLogic.Now(
@@ -119,11 +112,7 @@ object NowBus {
             // o mesmo número da barra do Hélio
             fwBlocked = runCatching { HelioFirewall.shownFull.takeIf { HelioFirewall.running && it >= 0 } ?: HelioFirewall.blocked(app).count { it != app.packageName } }.getOrDefault(0),
             alerts = alerts?.size, alertAt = alerts?.maxOfOrNull { it.time } ?: 0L, locked = locked,
-            battery = HelioBarLogic.battery(bat?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1, bat?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1),
-            charging = st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL,
-            saving = runCatching { app.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true }.getOrDefault(false),
             net = net(app),
-            wifiOn = runCatching { app.getSystemService(WifiManager::class.java)?.isWifiEnabled }.getOrNull(),
         )
     }
 

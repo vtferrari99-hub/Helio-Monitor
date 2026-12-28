@@ -69,26 +69,22 @@ private fun toneColor(t: NowLogic.Tone): Color = when (t) {
 private fun goIcon(g: NowLogic.Go): ImageVector = when (g) {
     NowLogic.Go.FIREWALL -> Ic.shield
     NowLogic.Go.ALERTAS -> Ic.bell
-    NowLogic.Go.BATERIA -> Ic.battery
-    NowLogic.Go.REDE -> Ic.signal
 }
 
 /** Os pedidos rápidos do quadro: todos existem no Manual. */
 internal val NOW_ASKS = listOf("resumo de hoje", "o que aconteceu ontem", "quem está no meu Wi-Fi?", "você é seguro?")
 
-/** Tocar num cartão abre o chat dele; a bateria responde na própria conversa. */
+/** Tocar num cartão abre o chat dele. */
 private fun go(vm: MonitorViewModel, g: NowLogic.Go) {
     when (g) {
         NowLogic.Go.FIREWALL -> vm.openRoom(com.coffeelabs.monitor.brain.ChatBook.FIREWALL)
         NowLogic.Go.ALERTAS -> vm.openRoom(com.coffeelabs.monitor.brain.ChatBook.ALERTAS)
-        NowLogic.Go.REDE -> vm.openRoom("casa")
-        NowLogic.Go.BATERIA -> vm.ask("como está a bateria?")
     }
 }
 
 /**
- * O quadro "Agora" (2.6.0; em fila na direita desde a 2.8.0): na tela grande, o chat inicial mostra quatro cartões
- * (firewall, alertas, bateria e rede), um embaixo do outro, na direita da conversa. [slim] = só o ícone e o valor
+ * O quadro "Agora" (2.6.0; em fila na direita desde a 2.8.0): na tela grande, o chat inicial mostra o card do Hélio
+ * e dois cartões (firewall e alertas; a bateria e a rede saíram na 1.3.1), um embaixo do outro, na direita da conversa. [slim] = só o ícone e o valor
  * (teclado aberto, ou a lista de chats aberta durante a conversa). Só situação: nada de saldo, código, nome de app ou de rede.
  */
 @Composable
