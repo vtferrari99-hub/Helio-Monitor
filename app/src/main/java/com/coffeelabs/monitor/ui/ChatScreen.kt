@@ -753,6 +753,12 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
             val slim = TalkLayout.slimCards(typing, !SideLook.rail, messages.size > 1)
             // 2.8.0: a cor de cada balão do Hélio (no Multicor, cada fala dele pega a próxima cor)
             val tints = androidx.compose.runtime.remember(messages) { ColorLogic.order(messages.map { it.id to it.fromUser }) }
+            // 1.3.0: a fala que acabou de chegar é escrita letra por letra (histórico e troca de chat aparecem inteiros).
+            // Com o "Modo calmo" ligado, ou com as animações do sistema desligadas, a fala aparece de uma vez.
+            val typeTrack = androidx.compose.runtime.remember { TypeTrack() }
+            var typedId by androidx.compose.runtime.remember { mutableStateOf<Long?>(null) }
+            val freshId = androidx.compose.runtime.remember(roomId, messages) { typeTrack.see(roomId, messages.map { it.id to it.fromUser }) }
+            val typeOn = !MinimalLook.has(MinimalLogic.Part.CALM) && android.animation.ValueAnimator.areAnimatorsEnabled()
             // com uma aba aberta (Notificações, Arquivos) a conversa sai da frente: a aba fica com a tela toda
             // 1.35.0: no chat inicial a conversa está sempre na tela (mesmo só com a saudação) e rola sozinha
             if (nf == null && vt == null && ap == null && bgu == null && !inCampo && !inWallet && !inUsb && !inFundos && !inList && (!idle || talk)) Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { listTop = it.positionInRoot().y }) {
@@ -764,7 +770,7 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
                 verticalArrangement = if (low) Arrangement.spacedBy(10.dp, Alignment.Bottom) else Arrangement.spacedBy(if (talk) 10.dp else 12.dp),
             ) {
                 items(messages, key = { it.id }) { m ->
-                    Bubble(m, Modifier.rise(0).animateItem(), onAction, talk, ColorLook.tint(tints[m.id]))
+                    Bubble(m, Modifier.rise(0).animateItem(), onAction, talk, ColorLook.tint(tints[m.id]), low = low, type = typeOn && m.id == freshId && m.id != typedId, onTyped = { typedId = m.id })
                     if (talk && !m.fromUser) BalloonPop(m.id) { vm.openSettings() }
                     // embaixo da última resposta: 👍 (acertou: vira exemplo para o treino) e "não era isso" (o Hélio pergunta o que você queria)
                     // 1.41.0: em pílulas com fundo, para ler em cima de qualquer cenário (chão escuro do dia, nuvens do espaço)
@@ -792,7 +798,7 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
                     }
                 }
                 if (thinking) {
-                    item(key = "typing") { Typing(Modifier.animateItem(), talk) }
+                    item(key = "typing") { Typing(Modifier.animateItem(), talk, low) }
                 }
             }
             if (now) NowColumn(vm, slim, TalkLayout.cardsWidth(slim, !SideLook.rail).dp, Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = TalkLayout.CARDS_EDGE.dp))
@@ -1020,7 +1026,13 @@ private fun HelioChat(vm: MonitorViewModel, onClose: (() -> Unit)?, onAction: (C
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Bubble(m: ChatMessage, modifier: Modifier, onAction: (ChatAction) -> Unit, talk: Boolean = false, tint: Color = TalkBlue) {
+private fun Bubble(
+    m: ChatMessage, modifier: Modifier, onAction: (ChatAction) -> Unit, talk: Boolean = false, tint: Color = TalkBlue,
+    /** 1.3.0: o Hélio está embaixo (o rabicho do balão aponta para baixo); senão ele está no alto (aponta para cima). */
+    low: Boolean = false,
+    /** 1.3.0: esta fala acabou de chegar: é escrita letra por letra. [onTyped] avisa quando terminou. */
+    type: Boolean = false, onTyped: () -> Unit = {},
+) {
     val p = LocalPalette.current
     val plain = talk && MinimalLook.has(MinimalLogic.Part.PLAIN_TEXT)
     val plainInk = if (p.darkness < 0.5f) p.text else Color.White
@@ -1039,51 +1051,83 @@ private fun Bubble(m: ChatMessage, modifier: Modifier, onAction: (ChatAction) ->
     }
     if (m.fromUser) {
         // 1.35.0: na conversa do chat inicial o seu balão é branco (letra escura); nos outros chats segue azul
+        // 1.3.0: na conversa ele é um balão de quadrinhos, com o rabicho embaixo à direita (o seu lado)
+        val mine: androidx.compose.ui.graphics.Shape = if (talk) com.coffeelabs.monitor.ui.kit.SpeechShape.Mine else Corner.Mine
         Box(modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
             Text(
                 m.text,
                 style = T.bodyStrong.copy(fontWeight = T.body.fontWeight),
                 color = if (talk) TalkInk else Color.White,
                 modifier = Modifier
-                    .widthIn(max = 300.dp)
-                    .shadow(12.dp, Corner.Mine, ambientColor = if (talk) Color.Black else Helio.glow, spotColor = if (talk) Color.Black else Helio.glow)
-                    .clip(Corner.Mine)
+                    .widthIn(min = if (talk) 64.dp else 0.dp, max = 300.dp)
+                    .shadow(12.dp, mine, ambientColor = if (talk) Color.Black else Helio.glow, spotColor = if (talk) Color.Black else Helio.glow)
+                    .clip(mine)
                     .background(if (talk) SolidColor(Color.White) else Brush.linearGradient(listOf(Color(0xFF2F6FE8), Color(0xFF1A3FB8))))
                     // de dia o fundo é claro: o balão branco ganha um contorno para não sumir no céu
-                    .border(1.dp, if (talk && p.darkness < 0.5f) Color(0xFFBCCDE6) else Color.Transparent, Corner.Mine)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .border(1.dp, if (talk && p.darkness < 0.5f) Color(0xFFBCCDE6) else Color.Transparent, mine)
+                    .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 10.dp + if (talk) com.coffeelabs.monitor.ui.kit.SpeechShape.TAIL else 0.dp),
             )
         }
         return
     }
     // balão do Hélio na conversa: azul cheio com letra branca (a resposta que é só um gráfico continua no vidro, para o gráfico ler bem)
     // 1.97.1 (minimalista): resposta sem balão, texto direto no fundo (gráficos e fichas continuam no vidro)
-    // 2.0.0: à noite a resposta aparece direto no céu (de dia, e com "Resposta em balão" ligado, o balão fica)
-    val open2 = talk && com.coffeelabs.monitor.ui.kit.Look2.on && !com.coffeelabs.monitor.ui.kit.Look2.balloons && p.darkness > 0.5f
-    val bare = (plain || open2) && m.chart == null && m.card == null && m.cards.isEmpty()
+    // 1.3.0: a fala do Hélio está sempre num balão de quadrinhos, de dia e à noite, com o rabicho apontando para ele
+    // (antes, à noite, a resposta só de texto aparecia solta no céu e a com ficha vinha em balão). Sem balão, só se
+    // você ligar "Mensagens sem balão" no modo minimalista.
+    val bare = plain && m.chart == null && m.card == null && m.cards.isEmpty()
     val blue = talk && m.chart == null && !bare
     val ink = if (bare) plainInk else if (blue) Color.White else p.text
-    val zShape = Corner.Reply
+    val comic = talk && !bare
+    val zShape: androidx.compose.ui.graphics.Shape = if (!comic) Corner.Reply else if (low) com.coffeelabs.monitor.ui.kit.SpeechShape.Helio else com.coffeelabs.monitor.ui.kit.SpeechShape.HelioAbove
+    val tailPad = if (comic) com.coffeelabs.monitor.ui.kit.SpeechShape.TAIL else 0.dp
+    // 1.3.0: a fala nova aparece letra por letra (o balão já nasce do tamanho final: nada pula na tela)
+    val full = m.text
+    var shown by androidx.compose.runtime.remember(m.id) { androidx.compose.runtime.mutableIntStateOf(if (type) 0 else full.length) }
+    var skip by androidx.compose.runtime.remember(m.id) { mutableStateOf(false) }
+    LaunchedEffect(m.id, type, full) {
+        if (!type) { shown = full.length; return@LaunchedEffect }
+        var start = 0L
+        while (shown < full.length) androidx.compose.runtime.withFrameNanos { t ->
+            if (start == 0L) start = t
+            shown = if (skip) full.length else TypeLogic.count(full, (t - start) / 1_000_000L)
+        }
+        onTyped()
+    }
+    val typing = shown < full.length
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
         Column(
             Modifier
                 .widthIn(max = 320.dp)
                 .then(
                     if (bare) Modifier
-                    else if (blue) Modifier.shadow(10.dp, zShape, ambientColor = Color.Black, spotColor = Color.Black).clip(zShape).background(tint)
-                        .border(1.dp, if (p.darkness < 0.5f) Color.White.copy(alpha = 0.45f) else if (tint == TalkBlue) TalkBlueEdge else Color.White.copy(alpha = 0.24f), zShape)
-                        // 2.8.0: tocar no balão abre as cores dele ali mesmo
-                        .clickable(onClickLabel = "Mudar a cor dos balões") { ColorLook.pop = if (ColorLook.pop == m.id) null else m.id }
+                    else if (blue) Modifier.widthIn(min = 72.dp).shadow(10.dp, zShape, ambientColor = Color.Black, spotColor = Color.Black).clip(zShape).background(tint)
+                        .border(1.5.dp, if (p.darkness < 0.5f) Color.White.copy(alpha = 0.55f) else if (tint == TalkBlue) TalkBlueEdge else Color.White.copy(alpha = 0.34f), zShape)
+                        // 2.8.0: tocar no balão abre as cores dele ali mesmo. 1.3.0: com a fala ainda sendo escrita, o toque mostra ela inteira
+                        .clickable(onClickLabel = if (typing) "Mostrar a fala inteira" else "Mudar a cor dos balões") { if (typing) skip = true else ColorLook.pop = if (ColorLook.pop == m.id) null else m.id }
                     else Modifier.helioGlass(zShape, p.darkness),
                 )
-                .padding(14.dp),
+                .padding(start = 14.dp, end = 14.dp, top = 14.dp + if (comic && !low) tailPad else 0.dp, bottom = 14.dp + if (comic && low) tailPad else 0.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             // resposta com gráfico: só o gráfico (o texto com os mesmos números fica como descrição para leitor de tela)
             val chart = m.chart
             // 1.46.0: resposta de sim ou não: só a view grande (a frase fica como descrição para leitor de tela)
             val verdictOnly = chart == null && (m.card?.verdict != null || m.card?.sheet != null)
-            if (chart == null && !verdictOnly) Text(m.text, style = if (bare) T.body.copy(shadow = plainShadow) else T.body, color = ink)
+            if (chart == null && !verdictOnly) {
+                if (!typing) Text(m.text, style = if (bare) T.body.copy(shadow = plainShadow) else T.body, color = ink)
+                // o resto da fala já ocupa o lugar dele, invisível; quem usa leitor de tela ouve a fala inteira
+                else Text(
+                    androidx.compose.ui.text.buildAnnotatedString {
+                        append(full.substring(0, shown.coerceIn(0, full.length)))
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.Transparent, shadow = androidx.compose.ui.graphics.Shadow(Color.Transparent)))
+                        append(full.substring(shown.coerceIn(0, full.length)))
+                        pop()
+                    },
+                    style = if (bare) T.body.copy(shadow = plainShadow) else T.body, color = ink,
+                    modifier = Modifier.semantics { contentDescription = full },
+                )
+            }
             else if (chart != null) Box(Modifier.semantics { contentDescription = m.text }) { ChartBlock(chart) }
             (listOfNotNull(m.card) + m.cards).forEachIndexed { ci, card ->
                 card.verdict?.let { v ->
@@ -1386,15 +1430,17 @@ private fun VerdictBlock(card: ChatCard, v: com.coffeelabs.monitor.assistant.Ver
 }
 
 @Composable
-private fun Typing(modifier: Modifier, talk: Boolean = false) {
+private fun Typing(modifier: Modifier, talk: Boolean = false, low: Boolean = false) {
     val p = LocalPalette.current
     val inf = rememberInfiniteTransition(label = "digitando")
-    val zShape = Corner.Reply
+    // 1.3.0: os três pontinhos também ficam num balão de quadrinhos
+    val zShape: androidx.compose.ui.graphics.Shape = if (!talk) Corner.Reply else if (low) com.coffeelabs.monitor.ui.kit.SpeechShape.Helio else com.coffeelabs.monitor.ui.kit.SpeechShape.HelioAbove
+    val tailPad = if (talk) com.coffeelabs.monitor.ui.kit.SpeechShape.TAIL else 0.dp
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
         Row(
             Modifier
                 .then(if (talk) Modifier.clip(zShape).background(TalkBlue).border(1.dp, if (p.darkness < 0.5f) Color.White.copy(alpha = 0.45f) else TalkBlueEdge, zShape) else Modifier.helioGlass(zShape, p.darkness))
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 14.dp + if (talk && !low) tailPad else 0.dp, bottom = 14.dp + if (talk && low) tailPad else 0.dp),
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             repeat(3) { i ->

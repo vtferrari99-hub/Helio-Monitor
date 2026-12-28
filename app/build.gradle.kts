@@ -14,8 +14,8 @@ android {
         applicationId = "com.coffeelabs.helio"
         minSdk = 29
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.3.0"
 
         // Canal do APK. "teste" (padrão): o Hélio se atualiza sozinho pelo repositório privado.
         // "vitrine" (-Pcanal=vitrine): versão pública; as atualizações chegam pelo app CoffeeLabs
