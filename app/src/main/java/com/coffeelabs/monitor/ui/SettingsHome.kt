@@ -240,7 +240,7 @@ private fun SettingsPop(modifier: Modifier, item: Item, now: SettingsMenu.Now, o
     val alarm = Helio.alarm
     Column(
         modifier
-            .layeredShade(30.dp, 44.dp, 24.dp, 0.85f)
+            .raisedShade(30.dp, 44.dp, 24.dp, 0.85f)
             .glass(30.dp, alarm)
             // toques no vidro não passam para o véu (que fecha)
             .pointerInput(Unit) { detectTapGestures { } },

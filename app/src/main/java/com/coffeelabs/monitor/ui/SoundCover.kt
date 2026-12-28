@@ -96,7 +96,7 @@ internal fun CoverSoundCard(
         val tall = DockLogic.soundHeight(narrow, compact, access).dp
         Box(
             Modifier.fillMaxWidth().heightIn(min = tall)
-                .layeredShade(22.dp, 28.dp, 16.dp, 0.8f)
+                .raisedShade(22.dp, 28.dp, 16.dp, 0.8f)
                 .clip(shape).background(Color(0xFF0B0D14)).border(1.dp, Color.White.copy(alpha = 0.2f), shape)
                 .pointerInput(Unit) { detectTapGestures { } },
         ) {
@@ -198,7 +198,7 @@ internal fun CoverSoundCard(
 private fun CoverKey(icon: ImageVector, label: String, sizeDp: Int, strong: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.size(sizeDp.dp)
-            .layeredShade((sizeDp / 2).dp, 6.dp, 5.dp, if (strong) 0.7f else 0.5f)
+            .raisedShade((sizeDp / 2).dp, 6.dp, 5.dp, if (strong) 0.7f else 0.5f)
             .clip(CircleShape)
             .background(
                 if (strong) Brush.verticalGradient(listOf(Color(0xFFFFE27A), Color(0xFFC79A1E)))

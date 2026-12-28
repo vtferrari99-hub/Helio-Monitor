@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
@@ -30,6 +29,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalView
@@ -170,16 +172,16 @@ internal fun Modifier.glassTile(corner: Dp, picked: Boolean = false): Modifier {
         .drawWithCache {
             val r = corner.toPx()
             val path = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }
+            // 1.3.2: um retângulo só, desfocado; antes eram 3 camadas, e dava para ver a linha de cada uma
             val step = 2.dp.toPx()
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                maskFilter = android.graphics.BlurMaskFilter(ShadeLogic.blurRadius(step * 0.8f), android.graphics.BlurMaskFilter.Blur.NORMAL)
+            }
             onDrawBehind {
+                val s = ShadeLogic.tile(size.width, size.height, r, step, GlassLook.shade)
+                paint.color = Color.Black.copy(alpha = s.alpha).toArgb()
                 clipPath(path, ClipOp.Difference) {
-                    for (i in 3 downTo 1) {
-                        val g = step * i
-                        drawRoundRect(
-                            Color.Black.copy(alpha = GlassLook.shade), topLeft = Offset(-g * 0.5f, g * 0.5f),
-                            size = Size(size.width + g, size.height + g * 0.6f), cornerRadius = CornerRadius(r + g * 0.5f),
-                        )
-                    }
+                    drawIntoCanvas { it.nativeCanvas.drawRoundRect(s.left, s.top, s.right, s.bottom, s.corner, s.corner, paint) }
                 }
             }
         }

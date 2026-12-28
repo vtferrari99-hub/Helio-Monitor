@@ -1,10 +1,11 @@
-versao: 1.3.1
+versao: 1.3.2
 # Manual do Hélio
 # Formato (lido pelo chat Manual): "## Seção", "### Grupo", "- o que você diz | o que o Hélio faz"; outras linhas = texto de abertura.
 # REGRA: toda versão nova atualiza este arquivo (a "versao" acima e a seção Novidades). O teste ManualTest trava o build se esquecer.
 
 ## Novidades
 O que mudou nas últimas versões.
+- 1.3.2 | Sombras refeitas: a sombra dos cartões "Agora", dos pop-ups, do som e das Configurações agora é contínua, sem as linhas do degradê que apareciam em volta das peças.
 - 1.3.1 | Quadro "Agora" mais enxuto: saíram os cartões da Bateria e da Rede, que a barra do alto da tela já mostra. Ficam o card do Hélio, o Firewall e os Alertas.
 - 1.3.0 | Balões de quadrinhos: a fala do Hélio está sempre num balão com rabicho apontando para ele, de dia e à noite. A fala nova aparece letra por letra. O Manual abre os assuntos e os comandos ali mesmo, sem ir para a conversa.
 - 1.2.1 | Avisos tranquilos ("tudo seguro" e Firewall) com o cenário na área toda do aviso, sem moldura, e o Hélio vivo: ele paira e os dois elétrons dão a volta no núcleo. Fechado, o aviso mostra uma faixa do cenário. O "tudo seguro" abre o Hélio com um toque.
