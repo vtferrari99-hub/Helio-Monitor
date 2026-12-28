@@ -1,38 +1,66 @@
-# Hélio Monitor
+# Política de Privacidade do Hélio Monitor
 
-App Android pessoal de segurança (Kotlin + Jetpack Compose). Nasceu do Zeus 2.6.0: o Hélio, que era o guia do Zeus, agora é o dono do app, em forma de átomo de hélio (núcleo e dois elétrons).
+Última atualização: 28 de dezembro de 2026
 
-Instalação direta do APK, sem Play Store. Android 10 ou superior. Instala ao lado do Zeus (pacote `com.coffeelabs.helio`): cada app tem os seus dados, a sua trava e o seu backup.
+O Hélio Monitor é um app Android de segurança pessoal da CoffeeLabs, instalado direto pelo APK. Esta política explica o que o app faz com os seus dados.
 
-Regras de segurança do repositório: [SECURITY.md](SECURITY.md).
+## Resumo
 
-## O que veio do Zeus
+- Os seus dados ficam no seu celular.
+- Não existe servidor do desenvolvedor: a CoffeeLabs não recebe, não guarda e não vê nenhum dado seu.
+- O app não tem anúncios nem ferramentas de análise de uso.
+- Nada é vendido nem compartilhado com terceiros.
 
-Chats: Hélio (o inicial), Casa, Segurança, Storm, Firewall, Storage, Campo, Wallet, USBc, Fundos, Alertas, Earth e Manual.
-Abas: Notificações, Gavetas, Conectores e Segundo plano.
+## Conta Google
 
-## O que ficou no Zeus
+O login do Google é opcional e só acontece quando você toca em Entrar. O app pede ao Google apenas a sua identidade e o seu e-mail (permissões `openid` e `email`).
 
-- Família Atômica (chat Bots training, o treino, o Fanes) e os bots de estratégia da Wallet.
-- Chat Jogos (Duelo de átomos).
-- Chat Segurança dos sites.
-- Chat BTC (wallet de BTC por API).
-- Aba GitHub e os chats Pesquisas e GitHub.
-- Chat API (APIs das empresas, AWS CloudWatch e console).
+- Para que serve: definir de quem é o app naquele celular e garantir que o backup só conecte na conta do dono.
+- O que fica guardado, só no celular: o e-mail e um resumo (hash) do número da conta.
+- O que não fica guardado: senha e tokens do Google. O app pede um token ao próprio Android na hora de usar, e ele vale por pouco tempo.
 
-A conexão com o GitHub (token de leitura) continua existindo por dentro: é por ela que o app procura a própria atualização e avisa de mudanças nos repositórios.
+## Google Drive
 
-## Build
+O backup no Drive é opcional e nasce desligado. O app pede duas permissões:
 
-`.github/workflows/build.yml` testa (`testDebugUnitTest`) e compila o APK de release (`Helio.apk`).
+- `drive.appdata`: uma pasta escondida no seu Drive, que só o Hélio enxerga. É onde ficam as cópias de segurança (memórias dos chats, carteira da Wallet e Gavetas).
+- `drive.file`: só os arquivos que o próprio Hélio criar, quando você pede para salvar um arquivo no seu Drive.
 
-- A chave de assinatura é própria do Hélio, separada da do Zeus: os segredos `HELIO_KEYSTORE_B64` e `HELIO_KEYSTORE_PASSWORD`, nos segredos do repositório (apelido da chave: `helio`). Sem eles o APK sai com a chave de teste, o app se considera adulterado (a Wallet e as Gavetas não abrem) e nenhuma release é publicada.
-- Com os segredos, a release `ultima` é publicada na `main` do repositório `vtferrari99-hub/Helio-Monitor`, e é dela que o app lê a atualização (`BuildConfig.UPDATE_REPO`). O repositório é público: a release também fica.
+O Hélio não lê, não lista e não apaga nenhum outro arquivo do seu Drive.
 
-## Dados de exemplo
+As cópias de segurança sobem cifradas com a senha do backup, que só você conhece. Sem essa senha, nem o Google nem a CoffeeLabs conseguem abrir o conteúdo. As cópias vão para o seu próprio Drive e de lá não saem.
 
-Nomes de empresa, de rede Wi-Fi, de pessoa e endereços de aparelho que aparecem nos testes são fictícios.
+## Uso limitado dos dados do Google
 
-## Onde ficam os comandos
+O uso que o Hélio Monitor faz das informações recebidas das APIs do Google segue a [Política de Dados do Usuário dos Serviços de API do Google](https://developers.google.com/terms/api-services-user-data-policy), incluindo os requisitos de Uso Limitado. Esses dados servem só para o login e o backup descritos acima. Eles não são transferidos a terceiros, não são usados para publicidade e não são lidos por pessoas.
 
-No próprio app, no chat Manual (`app/src/main/assets/helio/manual.md`). Toda versão nova atualiza a linha `versao:` e a seção Novidades; o teste `ManualTest` trava o build se esquecer.
+## Outros serviços
+
+Algumas funções consultam serviços públicos direto do seu celular, sem passar por nenhum servidor da CoffeeLabs. Exemplos: clima, cotações, Wikipédia, a busca de atualização do app no GitHub e as redes públicas das carteiras da Wallet.
+
+- Cada serviço é um conector, que você liga e desliga na aba Conectores do app.
+- A aba mostra, para cada conector, o que sai do celular.
+- Como em qualquer acesso à internet, o serviço consultado vê o endereço de internet do seu celular.
+
+## Permissões do Android
+
+O app pede permissões do aparelho (por exemplo câmera, microfone, localização, Bluetooth e notificações) conforme a função que você usa. O que essas funções leem é tratado no próprio celular e não é enviado à CoffeeLabs.
+
+## Como apagar os seus dados
+
+- No celular: desinstalar o app apaga os dados guardados nele.
+- No Drive: em Configurações do Google Drive > Gerenciar apps, escolha o Hélio Monitor e apague os dados ocultos do app.
+- Acesso à conta: em [myaccount.google.com/connections](https://myaccount.google.com/connections), remova o acesso do Hélio Monitor.
+
+## Crianças
+
+O Hélio Monitor não é destinado a menores de 13 anos.
+
+## Mudanças nesta política
+
+Se esta política mudar, a nova versão é publicada nesta mesma página, com a data atualizada.
+
+## Contato
+
+Dúvidas sobre privacidade: abra um chamado em [github.com/vtferrari99-hub/Helio-Monitor/issues](https://github.com/vtferrari99-hub/Helio-Monitor/issues).
+
